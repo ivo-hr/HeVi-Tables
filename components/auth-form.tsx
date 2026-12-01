@@ -96,7 +96,9 @@ export function AuthForm() {
 
               setIsError(false);
               if (data.session) {
-                router.replace("/");
+                // Email confirmation is off, so the account is ready.
+                await syncLanguagePreferenceAction();
+                router.replace(safeNextPath(searchParams.get("next")));
                 router.refresh();
               } else {
                 setMessage(

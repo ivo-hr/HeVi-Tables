@@ -194,19 +194,19 @@ Check the result: **Table Editor** should show `perfiles`, `grupos`,
 **Unrestricted**. **Storage** should show the buckets `avatars`,
 `tablas_disenos` and `tabla_evidencias`.
 
-### 2.4 Emails for email/password sign-up
+### 2.4 Turn off email confirmation
 
-On the free tier, Supabase's **built-in email sender only delivers to your
-own team's addresses**, and only a few emails per hour. Before inviting
-friends, choose one option:
+HeVi Tables doesn't send confirmation emails: new accounts can be used
+straight away. Supabase sends them by default, and on the free tier its
+built-in sender only reaches your own team's addresses anyway.
 
-* **Recommended:** **Authentication → Emails → SMTP Settings**: connect a
-  free SMTP service (e.g. Resend, Brevo). Confirmation emails then reach
-  everyone.
-* **Or** turn off **Authentication → Sign In / Providers → Email → Confirm
-  email**. Accounts work immediately, but email addresses are never verified.
+1. **Authentication → Sign In / Providers → Email**.
+2. Leave **Enable Email provider** **on**.
+3. Switch **Confirm email** **off** → **Save**.
 
-Google sign-in (Parts 3–4) doesn't depend on this.
+After this, signing up with email logs the person in immediately. Email
+addresses aren't verified, so anyone can sign up with any address. Group
+invite codes still keep groups private.
 
 ---
 
