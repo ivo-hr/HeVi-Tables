@@ -175,7 +175,7 @@ Your **Supabase callback URL** is the Project URL plus `/auth/v1/callback`.
 
 ### 2.3 Create the database (all migrations)
 
-Tablazo has 21 migration files, so use the Supabase CLI that ships with the
+Tablazo has 20 migration files, so use the Supabase CLI that ships with the
 project instead of copy-pasting them:
 
 ```powershell
@@ -268,9 +268,14 @@ secret** straight into your password manager.
 
 * **Site URL:** `https://tablazo.netlify.app`
 * **Redirect URLs** (add each one):
-  * `https://tablazo.netlify.app/auth/callback`
-  * `https://*--tablazo.netlify.app/auth/callback` (preview deploys)
-  * `http://localhost:3000/auth/callback`
+  * `https://tablazo.netlify.app/**`
+  * `https://*--tablazo.netlify.app/**` (preview deploys)
+  * `http://localhost:3000/**`
+
+Use the `/**` form: the app's callback carries a `?locale=…` query, which an
+exact `/auth/callback` entry may not match. When the redirect isn't allowed,
+Supabase silently falls back to the Site URL, and a new project's default Site
+URL is `http://localhost:3000`, so Google sign-in lands on localhost.
 
 **Save**. Keep **Allow new users to sign up** **on**.
 
@@ -370,6 +375,20 @@ Ubuntu. At the end it prints **Production URL: https://tablazo.netlify.app**.
 * **Preview without touching production:** `npm run deploy:preview` prints a
   unique `https://<id>--tablazo.netlify.app` address.
 * **Try the build without uploading:** `npm run netlify -- build`.
+
+### Make production public (first deploy only)
+
+New Netlify sites can inherit a team setting that hides **every** deploy
+behind a Netlify login: visitors get `401 Login Redirect`. To fix it:
+
+1. **Project configuration → Access & security → Visitor access**
+   (older screens: **Site protection**).
+2. Under **Netlify login protection** (or *Password / SSO protection*),
+   choose **Non-production deploys only** → **Save**.
+
+Production (`https://tablazo.netlify.app`) becomes public, and preview deploys
+stay visible only to your Netlify team. To change the default for future
+sites, use **Team settings → Visitor access**.
 
 ### Check it
 

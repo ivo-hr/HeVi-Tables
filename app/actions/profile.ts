@@ -50,11 +50,11 @@ export async function updateProfileAction(
   if (avatar instanceof File && avatar.size > 0) {
     let image: Awaited<ReturnType<typeof prepareStoredImage>>;
     try {
-      image = await prepareStoredImage(avatar);
+      image = await prepareStoredImage(avatar, { square: true });
     } catch {
       return {
         ok: false,
-        message: t("No pudimos preparar esa foto. Prueba con otra.", "We could not prepare that photo. Try another one.")
+        message: t("Esa foto no ha querido colaborar. Prueba otra.", "That photo wouldn't cooperate. Try another.")
       };
     }
 
@@ -68,7 +68,7 @@ export async function updateProfileAction(
       });
 
     if (uploadError) {
-      return { ok: false, message: t("No se pudo subir el avatar.", "The avatar could not be uploaded.") };
+      return { ok: false, message: t("No se pudo subir el avatar.", "Couldn't upload the avatar.") };
     }
 
     avatarUrl = supabase.storage.from("avatars").getPublicUrl(avatarPath)
@@ -87,7 +87,7 @@ export async function updateProfileAction(
 
   if (error) {
     if (avatarPath) await supabase.storage.from("avatars").remove([avatarPath]);
-    return { ok: false, message: t("No se pudo actualizar el perfil.", "The profile could not be updated.") };
+    return { ok: false, message: t("No se pudo actualizar el perfil.", "Couldn't update the profile.") };
   }
 
   if (avatarUrl) {

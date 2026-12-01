@@ -45,7 +45,7 @@ export async function updateLanguageAction(
       message: localize(
         parsed.data,
         "No se pudo guardar el idioma.",
-        "The language could not be saved."
+        "Couldn't save the language."
       )
     };
   }
@@ -57,7 +57,7 @@ export async function updateLanguageAction(
     message: localize(
       parsed.data,
       "Idioma guardado. La app ya habla como toca.",
-      "Language saved. The app now speaks your language."
+      "Language saved. Now we're talking."
     )
   };
 }
@@ -84,7 +84,7 @@ export async function updateAppearanceAction(
     accent: formData.get("accent")
   });
   if (!parsed.success) {
-    return { ok: false, message: t("La combinación de apariencia no es válida.", "That appearance combination is invalid.") };
+    return { ok: false, message: t("Esa combinación no existe.", "That combo doesn't exist.") };
   }
 
   const { supabase, user } = await requireUser();
@@ -97,7 +97,7 @@ export async function updateAppearanceAction(
     .eq("id", user.id);
 
   if (error) {
-    return { ok: false, message: t("No se pudo guardar la apariencia.", "The appearance could not be saved.") };
+    return { ok: false, message: t("No se pudo guardar la apariencia.", "Couldn't save the appearance.") };
   }
 
   revalidatePath("/", "layout");

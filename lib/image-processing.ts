@@ -15,7 +15,19 @@ type StoredImage = {
   height: number;
 };
 
-export async function prepareStoredImage(file: File): Promise<StoredImage> {
+type PrepareOptions = {
+  /** Crop to a centred square (profile photos). Everything else keeps its aspect ratio. */
+  square?: boolean;
+};
+
+/**
+ * Re-encodes an upload as WebP no larger than 512×512. Non-square images keep
+ * their aspect ratio and are scaled to fit inside that box.
+ */
+export async function prepareStoredImage(
+  file: File,
+  { square = false }: PrepareOptions = {}
+): Promise<StoredImage> {
   if (!isAcceptedImageType(file.type)) {
     throw new Error("La imagen debe ser JPG, PNG o WebP.");
   }
@@ -30,15 +42,15 @@ export async function prepareStoredImage(file: File): Promise<StoredImage> {
   })
     .rotate()
     .resize(MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION, {
-      fit: "cover",
+      fit: square ? "cover" : "inside",
       position: "centre",
       withoutEnlargement: true
     });
 
-  for (const quality of [84, 76, 66, 54, 42, 30]) {
+  for (const quality of [72, 62, 52, 42, 32]) {
     const result = await image
       .clone()
-      .webp({ quality, effort: 4 })
+      .webp({ quality, effort: 5, smartSubsample: true })
       .toBuffer({ resolveWithObject: true });
 
     if (
@@ -56,5 +68,5 @@ export async function prepareStoredImage(file: File): Promise<StoredImage> {
     }
   }
 
-  throw new Error("No se pudo comprimir la imagen por debajo de 1 MB.");
+  throw new Error("No se pudo comprimir la imagen lo suficiente.");
 }

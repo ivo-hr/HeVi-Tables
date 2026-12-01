@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { CalendarClock, ImagePlus, LoaderCircle, Save, Settings2 } from "lucide-react";
+import { CalendarClock, Ellipsis, ImagePlus, LoaderCircle, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { updateTableSettingsAction } from "@/app/actions/tables";
 import { useLanguage } from "@/components/language-provider";
+import { CloseTableButton } from "@/components/row-editor";
+import { Sheet } from "@/components/sheet";
 import {
   TableCoverEditor,
   type TableCoverEditorHandle
@@ -34,7 +36,7 @@ type TableSettingsFormProps = {
 
 const infoFormatOptions = [
   { value: "text", label: "Texto", description: "Una nota breve por registro." },
-  { value: "number", label: "Número", description: "Una cantidad comparable por registro." }
+  { value: "number", label: "Número", description: "Un número por registro. Comparable, a ser posible." }
 ] as const;
 
 const numberOrderOptions = [
@@ -52,16 +54,20 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
     table.number_sort_order ?? "desc"
   );
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
 
   return (
-    <details className="table-settings-panel">
-      <summary>
-        <span>
-          <Settings2 size={15} />
-          {t("Ajustes de la tabla", "Table settings")}
-        </span>
-        <small>{t("Portada, descripción, formato y fecha", "Cover, description, format and date")}</small>
-      </summary>
+    <>
+      <button
+        type="button"
+        className="icon-button table-menu-button"
+        onClick={() => setOpen(true)}
+        aria-label={t("Ajustes de la tabla", "Table settings")}
+        title={t("Ajustes de la tabla", "Table settings")}
+      >
+        <Ellipsis size={20} />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("Ajustes de la tabla", "Table settings")} wide>
       <form
         className="table-settings-form"
         onSubmit={(event) => {
@@ -74,9 +80,12 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
               if (cover) formData.set("design", cover);
               const result = await updateTableSettingsAction(formData);
               setState(result);
-              if (result.ok) router.refresh();
+              if (result.ok) {
+                router.refresh();
+                setOpen(false);
+              }
             } catch {
-              setState({ ok: false, message: t("No se pudieron guardar los ajustes.", "Settings could not be saved.") });
+              setState({ ok: false, message: t("No se pudieron guardar los ajustes.", "Couldn't save the settings.") });
             }
           });
         }}
@@ -96,21 +105,21 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
                 rows={4}
                 placeholder={t("Explica la tabla sin redactar unos estatutos.", "Explain the table without drafting a constitution.")}
               />
-              <small className="field-help">{t("Máximo 280 caracteres.", "Maximum 280 characters.")}</small>
+              <small className="field-help">{t("280 caracteres. No es una novela.", "280 characters. Not a novel.")}</small>
             </label>
             <div className="field settings-format-field">
               <span>{t("Información de los registros", "Entry information")}</span>
               <SelectField
                 name="infoFormat"
                 value={infoFormat}
-                options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note for each entry.") : t("Una cantidad comparable por registro.", "A comparable quantity for each entry.") }))}
+                options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro. Comparable, a ser posible.", "One number per entry. Comparable, ideally.") }))}
                 onValueChange={(value) => setInfoFormat(value as EntryInfoFormat)}
                 ariaLabel={t("Formato de información", "Information format")}
                 disabled={hasRows}
               />
               {hasRows ? (
                 <small className="field-help">
-                  {t("Ya hay registros: el formato queda bloqueado para no reinterpretarlos.", "Entries already exist, so the format is locked to avoid reinterpreting them.")}
+                  {t("Ya hay registros. El formato no se toca.", "There are entries already. The format stays.")}
                 </small>
               ) : null}
             </div>
@@ -138,8 +147,8 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
               />
               <small className="field-help">
                 {table.closed
-                  ? t("Es informativa y no cambia la fecha real ni los puntos ya calculados.", "It is informational and does not change the actual closing date or calculated points.")
-                  : t("Puedes cambiarla o dejarla vacía. No cierra la tabla automáticamente.", "You can change it or leave it empty. It does not close the table automatically.")}
+                  ? t("Orientativa. No cambia nada de lo ya calculado.", "Just a guide. Doesn't change what's already scored.")
+                  : t("Opcional. No cierra nada sola.", "Optional. It won't close anything by itself.")}
               </small>
             </label>
           </div>
@@ -151,7 +160,7 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
             </span>
             <div>
               <strong>{t("Nueva portada", "New cover")}</strong>
-              <small>{t("Dibuja o recorta una foto. Si no cambias nada, se conserva la actual.", "Draw or crop a photo. If you make no changes, the current cover is kept.")}</small>
+              <small>{t("Si no tocas nada, se queda la de ahora.", "Leave it alone and the current one stays.")}</small>
             </div>
           </div>
           <TableCoverEditor ref={coverRef} currentUrl={table.design_url} />
@@ -166,6 +175,8 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
           {pending ? t("Guardando…", "Saving…") : t("Guardar ajustes", "Save settings")}
         </button>
       </form>
-    </details>
+      {table.closed ? null : <CloseTableButton table={table} />}
+      </Sheet>
+    </>
   );
 }

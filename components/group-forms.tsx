@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowRight, KeyRound, LoaderCircle, Plus, UsersRound } from "lucide-react";
+import { ArrowRight, LoaderCircle, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import {
   createGroupAction,
@@ -17,6 +18,7 @@ type GroupFormProps = {
 
 export function GroupForm({ mode }: GroupFormProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
   const creating = mode === "create";
@@ -29,7 +31,7 @@ export function GroupForm({ mode }: GroupFormProps) {
   return (
     <form
       id={creating ? "nuevo-grupo" : "unirse-grupo"}
-      className={`group-action-card ${creating ? "create-group-card" : "join-group-card"}`}
+      className="sheet-form"
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
@@ -37,22 +39,14 @@ export function GroupForm({ mode }: GroupFormProps) {
           const result = creating
             ? await createGroupAction(formData)
             : await joinGroupAction(formData);
+          if (result.redirectTo) {
+            router.push(result.redirectTo);
+            return;
+          }
           setState(result);
         });
       }}
     >
-      <span className="group-action-icon">
-        {creating ? <UsersRound size={22} /> : <KeyRound size={22} />}
-      </span>
-      <div>
-        <span className="eyebrow">{creating ? t("Nuevo espacio", "New space") : t("Tengo un código", "I have a code")}</span>
-        <h2>{creating ? t("Crear un grupo", "Create a group") : t("Entrar con código", "Join with a code")}</h2>
-        <p>
-          {creating
-            ? t("Tú compartes el código y decides cuándo renovarlo.", "You share the code and decide when to rotate it.")
-            : t("Pega el código que te haya enviado alguien del grupo.", "Paste the code sent by someone in the group.")}
-        </p>
-      </div>
       {creating ? (
         <div className="group-create-fields">
           <label className="field group-action-field">
@@ -99,7 +93,7 @@ export function GroupForm({ mode }: GroupFormProps) {
         </label>
       )}
       {state.message ? <p className="form-message error">{state.message}</p> : null}
-      <button className={creating ? "primary-button" : "secondary-button"} disabled={pending}>
+      <button className="primary-button" disabled={pending}>
         {pending ? <LoaderCircle className="spin" size={18} /> : creating ? <Plus size={18} /> : null}
         {pending ? t("Un momento…", "One moment…") : creating ? t("Crear grupo", "Create group") : t("Entrar al grupo", "Join group")}
         {!pending && !creating ? <ArrowRight size={18} /> : null}

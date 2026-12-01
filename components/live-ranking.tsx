@@ -114,7 +114,7 @@ export function RankingProvider({
       if (request !== requestRef.current) return;
 
       if (result.error) {
-        setError(t("No se pudo actualizar el ránking.", "The leaderboard could not be updated."));
+        setError(t("No se pudo actualizar el ránking.", "Couldn't update the leaderboard."));
       } else {
         startTransition(() => {
           setEntries((result.data ?? []) as LeaderboardEntry[]);
@@ -249,6 +249,22 @@ export function PersonalRankingScore({ userId }: { userId: string }) {
       </p>
       {refreshing ? <span className="score-refreshing"><LoaderCircle className="spin" size={13} /> {t("Actualizando", "Updating")}</span> : null}
     </aside>
+  );
+}
+
+/** Compact "#2 · 42 pts" pill for the group header. */
+export function PersonalRankingChip({ userId }: { userId: string }) {
+  const { t } = useLanguage();
+  const { entries, refreshing } = useRanking();
+  const entry = entries.find((candidate) => candidate.user_id === userId);
+  const position = userRankingPosition(entries, userId);
+
+  return (
+    <span className="score-chip" aria-live="polite" title={t("Tu posición este periodo", "Your position this period")}>
+      {refreshing ? <LoaderCircle className="spin" size={14} /> : <Flame size={15} />}
+      <b>{position ? `#${position}` : "—"}</b>
+      <span>{entry?.points ?? 0} pts</span>
+    </span>
   );
 }
 

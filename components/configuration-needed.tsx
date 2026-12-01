@@ -15,8 +15,8 @@ export function ConfigurationNeeded() {
         <h1>{t("Conecta Supabase para empezar", "Connect Supabase to get started")}</h1>
         <p>
           {t(
-            "La aplicación ya está preparada. Faltan los dos valores públicos del proyecto para poder autenticar usuarios y leer los datos.",
-            "The application is ready. It needs the project's two public values to authenticate users and read data."
+            "Todo listo menos lo importante: faltan los dos valores públicos del proyecto.",
+            "Everything's ready except the important bit: the project's two public values."
           )}
         </p>
         <ol className="setup-steps">
@@ -35,8 +35,8 @@ export function ConfigurationNeeded() {
         </ol>
         <p className="muted small">
           {t(
-            "La contraseña de la base de datos no pertenece al frontend y nunca debe guardarse en Git.",
-            "The database password does not belong in the frontend and must never be stored in Git."
+            "La contraseña de la base de datos no va en el frontend. Ni en Git. Nunca.",
+            "The database password doesn't go in the frontend. Or in Git. Ever."
           )}
         </p>
       </section>

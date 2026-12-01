@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { LegalDisclosure } from "@/components/legal-disclosure";
@@ -22,7 +21,7 @@ export default async function LegalPage() {
     <main className="legal-page">
       <Link href="/login" className="brand" aria-label={t("Volver a Tablazo", "Back to Tablazo")}>
         <span className="brand-mark" aria-hidden="true">
-          <Image src="/brand/logo.png" alt="" width={48} height={48} priority />
+          <img src="/brand/logo-256.webp" alt="" width={256} height={256} fetchPriority="high" />
         </span>
         <span>
           <strong>Tablazo</strong>

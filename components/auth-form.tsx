@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { syncLanguagePreferenceAction } from "@/app/actions/preferences";
 import { useLanguage } from "@/components/language-provider";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/client";
@@ -78,7 +77,6 @@ export function AuthForm() {
                   password
                 });
                 if (error) throw error;
-                await syncLanguagePreferenceAction();
                 router.replace(safeNextPath(searchParams.get("next")));
                 router.refresh();
                 return;
@@ -97,12 +95,11 @@ export function AuthForm() {
               setIsError(false);
               if (data.session) {
                 // Email confirmation is off, so the account is ready.
-                await syncLanguagePreferenceAction();
                 router.replace(safeNextPath(searchParams.get("next")));
                 router.refresh();
               } else {
                 setMessage(
-                  t("Cuenta creada. Revisa tu email para confirmar el acceso.", "Account created. Check your email to confirm access.")
+                  t("Cuenta creada. Mira tu email para confirmarla.", "Account created. Check your email to confirm it.")
                 );
               }
             } catch (error) {
@@ -110,7 +107,7 @@ export function AuthForm() {
               setMessage(
                 error instanceof Error
                   ? error.message
-                  : t("No se pudo completar el acceso.", "Sign-in could not be completed.")
+                  : t("No se pudo completar el acceso.", "Couldn't sign you in.")
               );
             }
           });
@@ -125,7 +122,7 @@ export function AuthForm() {
                 name="username"
                 minLength={1}
                 maxLength={30}
-                placeholder={t("Cómo te llamamos", "What should we call you?")}
+                placeholder={t("¿Cómo te llamamos?", "What do we call you?")}
                 autoComplete="nickname"
                 required
               />

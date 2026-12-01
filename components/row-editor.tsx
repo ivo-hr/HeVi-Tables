@@ -30,6 +30,7 @@ import {
 } from "@/app/actions/tables";
 import { Avatar } from "@/components/avatar";
 import { useLanguage } from "@/components/language-provider";
+import { Sheet } from "@/components/sheet";
 import {
   EvidencePicker,
   type EvidencePreview
@@ -124,7 +125,7 @@ function RuleInput({ table, row }: { table: Table; row?: TableRow }) {
         <Crown size={18} />
         <span>
           <strong>{t("Orden automático", "Automatic order")}</strong>
-          {table.number_sort_order === "asc" ? t("Gana la cantidad menor.", "The lowest quantity wins.") : t("Gana la cantidad mayor.", "The highest quantity wins.")}
+          {table.number_sort_order === "asc" ? t("Gana la cantidad menor.", "Lowest number wins.") : t("Gana la cantidad mayor.", "Highest number wins.")}
         </span>
       </div>
     );
@@ -235,7 +236,7 @@ function EditableRowForm({
               maxLength={500}
               rows={2}
               defaultValue={row?.notes ?? ""}
-              placeholder={t("Qué apostáis, detalles, desempates…", "What you predict, details, tie-breakers…")}
+              placeholder={t("Qué apostáis, detalles, desempates…", "What you're betting, details, tie-breakers…")}
             />
           </label>
         )}
@@ -280,7 +281,7 @@ function EditableRowForm({
             {t("Cancelar", "Cancel")}
           </button>
         ) : null}
-        <button className="secondary-button" disabled={pending}>
+        <button className="primary-button" disabled={pending}>
           {pending ? (
             <LoaderCircle className="spin" size={17} />
           ) : isNew ? (
@@ -455,7 +456,7 @@ function RowDetailView({
             ))}
           </div>
         ) : (
-          <p className="row-detail-empty">{t("Este registro no tiene fotos.", "This entry has no photos.")}</p>
+          <p className="row-detail-empty">{t("Sin fotos. Habrá que fiarse.", "No photos. You'll have to trust them.")}</p>
         )}
       </section>
       {onEdit ? (
@@ -591,7 +592,7 @@ function RowRecord({
   );
 }
 
-function CloseTableButton({ table }: { table: Table }) {
+export function CloseTableButton({ table }: { table: Pick<Table, "id"> }) {
   const { t } = useLanguage();
   const router = useRouter();
   const [state, setState] = useState<ActionResult>({ ok: false });
@@ -603,7 +604,7 @@ function CloseTableButton({ table }: { table: Table }) {
         <Trophy size={25} />
         <span>
           <strong>{t("¿Resultados listos?", "Results ready?")}</strong>
-          <small>{t("El cierre calcula los puntos y no se puede deshacer.", "Closing calculates the points and cannot be undone.")}</small>
+          <small>{t("Cerrar reparte los puntos. No hay marcha atrás.", "Closing hands out the points. No take-backs.")}</small>
         </span>
       </div>
       {state.message ? (
@@ -617,7 +618,7 @@ function CloseTableButton({ table }: { table: Table }) {
         onClick={() => {
           if (
             !window.confirm(
-              t("Vas a cerrar la tabla definitivamente. ¿Continuar?", "You are about to close the table permanently. Continue?")
+              t("¿Cerrar la tabla para siempre?", "Close the table for good?")
             )
           ) {
             return;
@@ -643,11 +644,10 @@ export function RowEditor({
   rows,
   profiles,
   editable,
-  isCreator,
   evidenceUrls
 }: RowEditorProps) {
   const { t } = useLanguage();
-  const [showNew, setShowNew] = useState(rows.length === 0);
+  const [adding, setAdding] = useState(false);
   const orderedRows =
     table.info_format === "number" && table.point_system !== "EC"
       ? sortByNumericValue(rows, table.number_sort_order ?? "desc")
@@ -658,57 +658,40 @@ export function RowEditor({
       evidenceUrls[path] ? [{ path, url: evidenceUrls[path] }] : []
     );
 
-  if (!editable) {
-    return (
-      <section className="rows-list">
-        {orderedRows.length ? (
-          orderedRows.map((row, index) => (
-            <RowRecord
-              key={row.id}
-              table={table}
-              row={row}
-              profiles={profiles}
-              index={index}
-              evidence={evidenceFor(row)}
-              editable={false}
-              evidenceUrls={evidenceUrls}
-            />
-          ))
-        ) : (
-          <div className="empty-inline">{t("Todavía no hay filas en esta tabla.", "There are no entries in this table yet.")}</div>
-        )}
-      </section>
-    );
-  }
-
   return (
-    <div className="editor-stack">
-      {orderedRows.map((row, index) => (
-        <RowRecord
-          key={row.id}
-          table={table}
-          row={row}
-          profiles={profiles}
-          index={index}
-          evidence={evidenceFor(row)}
-          editable
-          evidenceUrls={evidenceUrls}
-        />
-      ))}
-      {showNew ? (
-        <EditableRowForm
-          table={table}
-          profiles={profiles}
-          evidenceUrls={evidenceUrls}
-          onDone={() => setShowNew(false)}
-        />
+    <section className={editable ? "editor-stack" : "rows-list"}>
+      {orderedRows.length ? (
+        orderedRows.map((row, index) => (
+          <RowRecord
+            key={row.id}
+            table={table}
+            row={row}
+            profiles={profiles}
+            index={index}
+            evidence={evidenceFor(row)}
+            editable={editable}
+            evidenceUrls={evidenceUrls}
+          />
+        ))
       ) : (
-        <button className="add-row-button" onClick={() => setShowNew(true)}>
-          <Plus size={20} />
-          {t("Añadir otra fila", "Add another entry")}
-        </button>
+        <div className="empty-inline">{t("Aquí nadie se ha mojado todavía.", "Nobody's committed to anything yet.")}</div>
       )}
-      {isCreator ? <CloseTableButton table={table} /> : null}
-    </div>
+      {editable ? (
+        <>
+          <button type="button" className="primary-button fab" onClick={() => setAdding(true)}>
+            <Plus size={20} />
+            {t("Registro", "Entry")}
+          </button>
+          <Sheet open={adding} onClose={() => setAdding(false)} title={t("Nuevo registro", "New entry")}>
+            <EditableRowForm
+              table={table}
+              profiles={profiles}
+              evidenceUrls={evidenceUrls}
+              onDone={() => setAdding(false)}
+            />
+          </Sheet>
+        </>
+      ) : null}
+    </section>
   );
 }

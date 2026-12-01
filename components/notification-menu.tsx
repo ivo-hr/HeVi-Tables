@@ -1,11 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { Bell, CheckCheck, CircleUserRound, FilePlus2, Flag, ListPlus } from "lucide-react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode
+} from "react";
+import { Bell, CircleUserRound, FilePlus2, Flag, ListPlus } from "lucide-react";
 import Link from "next/link";
 
 import { markNotificationsReadAction } from "@/app/actions/notifications";
 import { useLanguage } from "@/components/language-provider";
+import { Sheet } from "@/components/sheet";
 import {
   notificationHref,
   showDeviceNotification
@@ -25,24 +36,41 @@ const icons: Record<NotificationKind, typeof Bell> = {
   table_closed: Flag
 };
 
-export function NotificationMenu({
+type NotificationsValue = {
+  userId: string;
+  notifications: Notification[];
+  unread: number;
+  markRead: () => void;
+  sheetOpen: boolean;
+  setSheetOpen: (open: boolean) => void;
+};
+
+const NotificationsContext = createContext<NotificationsValue | null>(null);
+
+export function useNotifications() {
+  const value = useContext(NotificationsContext);
+  if (!value) throw new Error("useNotifications needs NotificationsProvider.");
+  return value;
+}
+
+/** One realtime subscription shared by the desktop bell and the mobile tab. */
+export function NotificationsProvider({
   userId,
-  initialNotifications
+  initialNotifications,
+  children
 }: {
   userId: string;
   initialNotifications: Notification[];
+  children: ReactNode;
 }) {
-  const { locale, t, date } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [, startTransition] = useTransition();
   const unread = useMemo(
     () => notifications.filter((notification) => !notification.read_at).length,
     [notifications]
   );
-  const emptyCopies: readonly { title: string; body: string }[] =
-    locale === "en" ? EMPTY_NOTIFICATION_COPY_EN : EMPTY_NOTIFICATION_COPY;
-  const emptyCopy = stableVariant(`empty-notifications:${userId}`, emptyCopies);
 
   useEffect(() => {
     setNotifications(initialNotifications);
@@ -63,10 +91,9 @@ export function NotificationMenu({
         (payload) => {
           const notification = payload.new as Notification;
           void showDeviceNotification(notification);
-          setNotifications((current) => [
-            notification,
-            ...current.filter((item) => item.id !== notification.id)
-          ].slice(0, 30));
+          setNotifications((current) =>
+            [notification, ...current.filter((item) => item.id !== notification.id)].slice(0, 30)
+          );
         }
       )
       .subscribe();
@@ -76,8 +103,8 @@ export function NotificationMenu({
     };
   }, [userId]);
 
-  const markRead = () => {
-    if (unread === 0) return;
+  const markRead = useCallback(() => {
+    if (!notifications.some((notification) => !notification.read_at)) return;
     const readAt = new Date().toISOString();
     setNotifications((current) =>
       current.map((notification) =>
@@ -87,14 +114,101 @@ export function NotificationMenu({
     startTransition(async () => {
       await markNotificationsReadAction();
     });
-  };
+  }, [notifications]);
+
+  const value = useMemo(
+    () => ({ userId, notifications, unread, markRead, sheetOpen, setSheetOpen }),
+    [userId, notifications, unread, markRead, sheetOpen]
+  );
 
   return (
-    <div className="notification-menu">
+    <NotificationsContext.Provider value={value}>
+      {children}
+      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t("Avisos", "Notifications")}>
+        <NotificationList onNavigate={() => setSheetOpen(false)} />
+      </Sheet>
+    </NotificationsContext.Provider>
+  );
+}
+
+function NotificationList({ onNavigate }: { onNavigate: () => void }) {
+  const { locale, date } = useLanguage();
+  const { notifications, userId } = useNotifications();
+  const emptyCopies: readonly { title: string; body: string }[] =
+    locale === "en" ? EMPTY_NOTIFICATION_COPY_EN : EMPTY_NOTIFICATION_COPY;
+  const emptyCopy = stableVariant(`empty-notifications:${userId}`, emptyCopies);
+
+  if (!notifications.length) {
+    return (
+      <div className="notification-empty">
+        <Bell size={25} />
+        <strong>{emptyCopy.title}</strong>
+        <p>{emptyCopy.body}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="notification-list">
+      {notifications.map((notification) => {
+        const Icon = icons[notification.kind];
+        return (
+          <Link
+            href={notificationHref(notification)}
+            className={notification.read_at ? "notification-item" : "notification-item unread"}
+            key={notification.id}
+            onClick={onNavigate}
+          >
+            <span className="notification-icon">
+              <Icon size={17} />
+            </span>
+            <span>
+              <strong>{notification.title}</strong>
+              <p>{notification.body}</p>
+              <small>
+                {date(notification.created_at, {
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit"
+                })}
+              </small>
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Desktop bell with a dropdown panel. */
+export function NotificationMenu() {
+  const { t } = useLanguage();
+  const { unread, markRead } = useNotifications();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="notification-menu" ref={rootRef}>
       <button
         type="button"
         className="notification-trigger"
-        aria-label={unread ? `${unread} ${t("notificaciones sin leer", "unread notifications")}` : t("Notificaciones", "Notifications")}
+        aria-label={unread ? `${unread} ${t("avisos sin leer", "unread notifications")}` : t("Avisos", "Notifications")}
         aria-expanded={open}
         onClick={() => {
           setOpen((current) => !current);
@@ -107,42 +221,9 @@ export function NotificationMenu({
       {open ? (
         <div className="notification-panel">
           <header>
-            <div>
-              <span className="eyebrow">{t("Actividad", "Activity")}</span>
-              <h2>{t("Notificaciones", "Notifications")}</h2>
-            </div>
-            <CheckCheck size={18} aria-label={t("Todo leído", "All read")} />
+            <h2>{t("Avisos", "Notifications")}</h2>
           </header>
-          {notifications.length ? (
-            <div className="notification-list">
-              {notifications.map((notification) => {
-                const Icon = icons[notification.kind];
-                return (
-                  <Link
-                    href={notificationHref(notification)}
-                    className={notification.read_at ? "notification-item" : "notification-item unread"}
-                    key={notification.id}
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className="notification-icon">
-                      <Icon size={17} />
-                    </span>
-                    <span>
-                      <strong>{notification.title}</strong>
-                      <p>{notification.body}</p>
-                      <small>{date(notification.created_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="notification-empty">
-              <Bell size={25} />
-              <strong>{emptyCopy.title}</strong>
-              <p>{emptyCopy.body}</p>
-            </div>
-          )}
+          <NotificationList onNavigate={() => setOpen(false)} />
         </div>
       ) : null}
     </div>

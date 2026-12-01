@@ -31,7 +31,7 @@ export async function savePushSubscriptionAction(
     userAgent: String(formData.get("userAgent") ?? "")
   });
   if (!parsed.success) {
-    return { ok: false, message: t("El navegador devolvió una suscripción no válida.", "The browser returned an invalid subscription.") };
+    return { ok: false, message: t("Suscripción no válida. Cosas del navegador.", "Invalid subscription. Blame the browser.") };
   }
 
   const { supabase, user } = await requireUser();
@@ -47,7 +47,7 @@ export async function savePushSubscriptionAction(
   );
 
   return error
-    ? { ok: false, message: t("No se pudo guardar este dispositivo.", "This device could not be saved.") }
+    ? { ok: false, message: t("No se pudo guardar este dispositivo.", "Couldn't save this device.") }
     : {
         ok: true,
         message: stableVariant(randomUUID(), locale === "en" ? SUCCESS_COPY_EN.pushEnabled : SUCCESS_COPY.pushEnabled)
@@ -60,7 +60,7 @@ export async function deletePushSubscriptionAction(
   const { locale, t } = await getServerTranslator();
   const endpoint = z.url().max(2048).safeParse(formData.get("endpoint"));
   if (!endpoint.success) {
-    return { ok: false, message: t("No se encontró la suscripción del dispositivo.", "The device subscription could not be found.") };
+    return { ok: false, message: t("No se encontró la suscripción del dispositivo.", "Couldn't find this device's subscription.") };
   }
 
   const { supabase, user } = await requireUser();
@@ -71,7 +71,7 @@ export async function deletePushSubscriptionAction(
     .eq("endpoint", endpoint.data);
 
   return error
-    ? { ok: false, message: t("No se pudo desactivar este dispositivo.", "This device could not be disabled.") }
+    ? { ok: false, message: t("No se pudo desactivar este dispositivo.", "Couldn't disable this device.") }
     : {
         ok: true,
         message: stableVariant(randomUUID(), locale === "en" ? SUCCESS_COPY_EN.pushDisabled : SUCCESS_COPY.pushDisabled)

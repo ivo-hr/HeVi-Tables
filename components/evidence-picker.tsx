@@ -100,7 +100,7 @@ export function EvidencePicker({
     event.target.value = "";
     if (!candidates.length) return;
     if (total + candidates.length > MAX_FILES) {
-      setError(t("Máximo 3 imágenes por registro.", "Maximum 3 images per entry."));
+      setError(t("Máximo 3 fotos por registro.", "3 photos max per entry."));
       return;
     }
     if (candidates.some((file) => !isAcceptedImageType(file.type))) {
@@ -117,7 +117,7 @@ export function EvidencePicker({
       setError(null);
     } catch {
       next.forEach(releaseEvidence);
-      setError(t("No se pudo preparar una de las imágenes.", "One of the images could not be prepared."));
+      setError(t("Una de las imágenes no ha querido colaborar.", "One of the images wouldn't cooperate."));
     }
   };
 
@@ -143,7 +143,7 @@ export function EvidencePicker({
   return (
     <fieldset className="evidence-picker">
       <legend>{t("Evidencias", "Evidence")}</legend>
-      <p>{t("Hasta 3 fotos. Puedes encuadrarlas antes de guardarlas.", "Up to 3 photos. You can frame them before saving.")}</p>
+      <p>{t("Hasta 3 fotos. Que se vea el delito.", "Up to 3 photos. Make sure the crime is visible.")}</p>
       {retained.map((item) => (
         <input key={item.path} type="hidden" name="existing_evidence_paths" value={item.path} />
       ))}
@@ -214,7 +214,7 @@ export function EvidencePicker({
         <ImageCropEditor
           source={editingItem.source}
           eyebrow={t("Evidencia", "Evidence")}
-          title={t("Encuadra lo que demuestra la jugada", "Frame what proves the point")}
+          title={t("Encuadra lo que demuestra la jugada", "Frame the proof")}
           onCancel={() => setEditingId(null)}
           onConfirm={(result) => applyEdit(editingItem, result)}
         />

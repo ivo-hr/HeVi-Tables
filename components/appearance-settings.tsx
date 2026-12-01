@@ -22,12 +22,13 @@ const themes: Array<{
   { value: "system", label: "Sistema", icon: Monitor }
 ];
 
-const accents: Array<{ value: AccentColor; label: string; color: string }> = [
-  { value: "emerald", label: "Esmeralda", color: "#118b67" },
-  { value: "blue", label: "Azul", color: "#356fd1" },
-  { value: "violet", label: "Violeta", color: "#7957c8" },
-  { value: "orange", label: "Naranja", color: "#c96b24" },
-  { value: "rose", label: "Rosa", color: "#c14f72" }
+// Stored keys predate the logo palette; only the colours and names changed.
+const accents: Array<{ value: AccentColor; es: string; en: string; color: string }> = [
+  { value: "emerald", es: "Mesa", en: "Table", color: "#1f9d55" },
+  { value: "orange", es: "Corona", en: "Crown", color: "#e9a319" },
+  { value: "rose", es: "Carta", en: "Card", color: "#d93a3a" },
+  { value: "violet", es: "Botella", en: "Bottle", color: "#a8641c" },
+  { value: "blue", es: "Mando", en: "Controller", color: "#4a5568" }
 ];
 
 export function AppearanceSettings({
@@ -58,8 +59,8 @@ export function AppearanceSettings({
         </span>
         <div>
           <span className="eyebrow">{t("Apariencia", "Appearance")}</span>
-          <h2>{t("Que no parezca el mismo sitio", "Make it look like your place")}</h2>
-          <p>{t("Elige cómo quieres verlo. No mejora tus resultados, pero algo hace.", "Choose how it looks. It will not improve your results, but it does something.")}</p>
+          <h2>{t("Que no parezca el mismo sitio", "Change the look")}</h2>
+          <p>{t("No mejora tus resultados, pero algo es algo.", "It won't improve your results. It's something, though.")}</p>
         </div>
       </div>
 
@@ -101,9 +102,9 @@ export function AppearanceSettings({
                 type="button"
                 className={accent === item.value ? "active" : undefined}
                 onClick={() => preview(theme, item.value)}
-                aria-label={item.value === "emerald" ? t("Esmeralda", "Emerald") : item.value === "blue" ? t("Azul", "Blue") : item.value === "violet" ? t("Violeta", "Violet") : item.value === "orange" ? t("Naranja", "Orange") : t("Rosa", "Rose")}
+                aria-label={t(item.es, item.en)}
                 aria-pressed={accent === item.value}
-                title={item.value === "emerald" ? t("Esmeralda", "Emerald") : item.value === "blue" ? t("Azul", "Blue") : item.value === "violet" ? t("Violeta", "Violet") : item.value === "orange" ? t("Naranja", "Orange") : t("Rosa", "Rose")}
+                title={t(item.es, item.en)}
               >
                 <span style={{ backgroundColor: item.color }} />
               </button>

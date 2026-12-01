@@ -38,8 +38,8 @@ export default async function ProtectedLayout({
       theme_preference: "system",
       accent_color: "emerald",
       locale: "es",
-      created_at: user.created_at,
-      updated_at: user.updated_at ?? user.created_at
+      created_at: new Date(0).toISOString(),
+      updated_at: new Date(0).toISOString()
     } satisfies Profile);
 
   return (

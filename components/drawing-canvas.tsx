@@ -158,7 +158,7 @@ export const DrawingCanvas = forwardRef<DrawingCanvasHandle>(
             redraw();
             const source = canvasRef.current;
             if (!source) {
-              reject(new Error(t("No se pudo exportar el dibujo.", "The drawing could not be exported.")));
+              reject(new Error(t("No se pudo exportar el dibujo.", "Couldn't export the drawing.")));
               return;
             }
 
@@ -177,13 +177,13 @@ export const DrawingCanvas = forwardRef<DrawingCanvasHandle>(
             exportCanvas.height = targetHeight;
             const context = exportCanvas.getContext("2d");
             if (!context) {
-              reject(new Error(t("No se pudo exportar el dibujo.", "The drawing could not be exported.")));
+              reject(new Error(t("No se pudo exportar el dibujo.", "Couldn't export the drawing.")));
               return;
             }
             context.drawImage(source, 0, 0, targetWidth, targetHeight);
             exportCanvas.toBlob((blob) => {
               if (blob) resolve(blob);
-              else reject(new Error(t("No se pudo exportar el dibujo.", "The drawing could not be exported.")));
+              else reject(new Error(t("No se pudo exportar el dibujo.", "Couldn't export the drawing.")));
             }, "image/png");
           })
       }),

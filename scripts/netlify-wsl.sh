@@ -8,7 +8,7 @@
 # netlify-cli. The Netlify login and the site link are kept in WSL and
 # mirrored back to `.netlify/state.json` in the Windows checkout.
 #
-# Usage: scripts/netlify-wsl.sh <repo-path-in-wsl> <login|create|link|env|build|deploy|preview> [args...]
+# Usage: scripts/netlify-wsl.sh <repo-path-in-wsl> <login|logout|switch|status|create|link|env|build|deploy|preview> [args...]
 set -euo pipefail
 
 # Use the Linux node/npm, never the Windows ones exposed through /mnt/c.
@@ -65,8 +65,10 @@ save_state() {
 
 cd "$BUILD_DIR"
 case "$CMD" in
-  login)
-    $NETLIFY login
+  login|logout|switch|status)
+    # Account management. `switch` picks (or logs in to) another Netlify account.
+    link_state
+    $NETLIFY "$CMD" "$@"
     ;;
   create)
     # Creates the Netlify site (default name "tablazo" -> tablazo.netlify.app) and

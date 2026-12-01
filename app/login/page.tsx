@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Suspense } from "react";
 import { Dices, ShieldCheck, Sparkles } from "lucide-react";
 
@@ -24,7 +23,7 @@ export default async function LoginPage() {
       <section className="auth-story">
         <div className="brand auth-brand">
           <span className="brand-mark" aria-hidden="true">
-            <Image src="/brand/logo.png" alt="" width={48} height={48} priority />
+            <img src="/brand/logo-256.webp" alt="" width={256} height={256} fetchPriority="high" />
           </span>
           <span>
             <strong>Tablazo</strong>
@@ -42,8 +41,8 @@ export default async function LoginPage() {
           </h1>
           <p>
             {t(
-              "Predicciones privadas con reglas claras, resultados cerrados y un ránking que recuerda quién dijo qué.",
-              "Private predictions with clear rules, final results and a leaderboard that remembers who said what."
+              "Predicciones entre amigos y un ránking que no olvida quién dijo qué.",
+              "Predictions among friends, and a leaderboard that never forgets who said what."
             )}
           </p>
         </div>
@@ -62,13 +61,13 @@ export default async function LoginPage() {
         <div className="auth-access-heading">
           <span className="eyebrow">{t("Bienvenido", "Welcome")}</span>
           <h2>{t("Accede a tu cuenta", "Sign in to your account")}</h2>
-          <p>{t("Usa tu email o el acceso rápido de Google.", "Use your email or sign in quickly with Google.")}</p>
+          <p>{t("Email o Google. Tú verás.", "Email or Google. Your call.")}</p>
         </div>
         <Suspense fallback={<div className="auth-panel skeleton-panel" />}>
           <AuthForm />
         </Suspense>
         <small className="auth-privacy">
-          {t("Al continuar confirmas que has leído las", "By continuing, you confirm that you have read the")} {" "}
+          {t("Al continuar confirmas que has leído las", "By continuing, you confirm you've read the")} {" "}
           <a href="/legal">{t("condiciones de uso y la política de privacidad", "terms of use and privacy policy")}</a>.
         </small>
       </section>

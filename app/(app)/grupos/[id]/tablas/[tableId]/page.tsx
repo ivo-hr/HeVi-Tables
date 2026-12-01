@@ -120,7 +120,10 @@ export default async function TablePage({ params }: TablePageProps) {
             {table.closed ? <LockKeyhole size={12} /> : null}
             {table.closed ? t("Cerrada", "Closed") : t("Abierta", "Open")}
           </span>
-          <h1>{table.name}</h1>
+          <div className="detail-title-row">
+            <h1>{table.name}</h1>
+            {isCreator ? <TableSettingsForm table={table} hasRows={rows.length > 0} /> : null}
+          </div>
           {table.description ? (
             <p className="table-description">{table.description}</p>
           ) : null}
@@ -155,33 +158,18 @@ export default async function TablePage({ params }: TablePageProps) {
               </span>
             ) : null}
           </div>
-          {table.closed ? (
-            <p className="locked-note">
-              <LockKeyhole size={16} />
-              {t("Resultado definitivo. Las filas están en modo lectura.", "Final result. Entries are read-only.")}
-            </p>
-          ) : isMember ? (
-            <p>{t("Añade registros y sube evidencias. El creador cerrará la tabla cuando haya un resultado.", "Add entries and upload evidence. The creator will close the table once there is a result.")}</p>
-          ) : (
-            <p>{t("Necesitas pertenecer al grupo para editar los registros de esta tabla.", "You need to belong to the group to edit this table's entries.")}</p>
-          )}
         </div>
       </header>
 
       <section className="rows-section">
         <div className="section-title-row">
-          <div>
-            <span className="eyebrow">{t("Participantes del grupo", "Group participants")}</span>
-            <h2>{rows.length ? `${rows.length} ${rows.length === 1 ? t("fila", "entry") : t("filas", "entries")}` : t("Sin filas todavía", "No entries yet")}</h2>
-          </div>
-          {editable && isCreator ? (
-            <span className="creator-badge">{t("Eres el creador", "You are the creator")}</span>
-          ) : editable ? (
-            <span className="creator-badge">{t("Puedes editar", "You can edit")}</span>
+          <h2>{rows.length ? `${rows.length} ${rows.length === 1 ? t("registro", "entry") : t("registros", "entries")}` : t("Sin registros", "No entries")}</h2>
+          {table.closed ? (
+            <span className="creator-badge"><LockKeyhole size={13} /> {t("Ya no se toca", "Hands off")}</span>
           ) : null}
         </div>
         {rowsResult.error || membershipsResult.error || profilesResult.error || evidenceResult.error ? (
-          <p className="form-message error">{t("No se pudieron cargar las filas.", "Entries could not be loaded.")}</p>
+          <p className="form-message error">{t("No se pudieron cargar las filas.", "Couldn't load the entries.")}</p>
         ) : (
           <RowEditor
             table={table}
@@ -194,9 +182,6 @@ export default async function TablePage({ params }: TablePageProps) {
         )}
       </section>
 
-      {table.creator_id === user.id ? (
-        <TableSettingsForm table={table} hasRows={rows.length > 0} />
-      ) : null}
     </div>
   );
 }

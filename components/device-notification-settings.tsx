@@ -61,8 +61,8 @@ export function DeviceNotificationSettings() {
             ok: false,
             message:
               nextPermission === "denied"
-                ? t("El navegador las ha bloqueado. Tendrás que habilitarlas desde sus ajustes.", "The browser has blocked notifications. Enable them in its settings.")
-                : t("No se concedió el permiso de notificaciones.", "Notification permission was not granted.")
+                ? t("El navegador las ha bloqueado. Desbloquéalas en sus ajustes.", "Your browser blocked them. Unblock them in its settings.")
+                : t("Sin permiso no hay avisos.", "No permission, no notifications.")
           });
           return;
         }
@@ -95,14 +95,14 @@ export function DeviceNotificationSettings() {
           setState({
             ok: true,
             message: locale === "en"
-              ? "Notifications enabled. Peace is no longer guaranteed."
+              ? "Notifications on. So much for peace and quiet."
               : stableVariant(crypto.randomUUID(), SUCCESS_COPY.pushEnabled)
           });
         }
       } catch (error) {
         setState({
           ok: false,
-          message: error instanceof Error ? error.message : t("No se pudieron activar.", "Notifications could not be enabled.")
+          message: error instanceof Error ? error.message : t("No se pudieron activar.", "Couldn't enable notifications.")
         });
       }
     });
@@ -128,12 +128,12 @@ export function DeviceNotificationSettings() {
           result ?? {
             ok: true,
             message: locale === "en"
-              ? "Notifications disabled. A little peace has been restored."
+              ? "Notifications off. Some peace at last."
               : stableVariant(crypto.randomUUID(), SUCCESS_COPY.pushDisabled)
           }
         );
       } catch {
-        setState({ ok: false, message: t("No se pudieron desactivar del todo.", "Notifications could not be fully disabled.") });
+        setState({ ok: false, message: t("No se pudieron desactivar del todo.", "Couldn't fully disable notifications.") });
       }
     });
   };
@@ -146,13 +146,13 @@ export function DeviceNotificationSettings() {
         </span>
         <div>
           <span className="eyebrow">{t("Este dispositivo", "This device")}</span>
-          <h2>{t("Avisos donde estés mirando", "Notifications where you are looking")}</h2>
-          <p>{t("Usa las notificaciones del sistema en este navegador o webapp.", "Use system notifications in this browser or installed web app.")}</p>
+          <h2>{t("Avisos aunque no mires", "Alerts even when you're not looking")}</h2>
+          <p>{t("Para que no te enteres el último.", "So you're not the last to know.")}</p>
         </div>
       </div>
 
       {supported === false ? (
-        <p className="form-message error">{t("Este navegador no admite notificaciones web.", "This browser does not support web notifications.")}</p>
+        <p className="form-message error">{t("Este navegador no admite notificaciones web.", "This browser doesn't do web notifications.")}</p>
       ) : (
         <div className="device-notification-body">
           <div className="device-status">
@@ -168,7 +168,7 @@ export function DeviceNotificationSettings() {
                     : t("Desactivadas", "Disabled")}
               </strong>
               <small>
-                {t("En iPhone o iPad, instala primero la webapp en la pantalla de inicio.", "On iPhone or iPad, first install the web app on your Home Screen.")}
+                {t("En iPhone o iPad, primero añade la webapp a la pantalla de inicio. Cosas de Apple.", "On iPhone or iPad, add the web app to your Home Screen first. Apple things.")}
               </small>
             </span>
           </div>
