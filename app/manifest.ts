@@ -6,7 +6,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     name: "Tablazo",
     short_name: "Tablazo",
-    description: t("Predicciones entre amigos y ránkings con memoria.", "Predictions among friends and leaderboards that never forget."),
+    description: t("Apuestas entre amigos, apuntadas y con ránking.", "Bets between friends, written down, with a leaderboard."),
     start_url: "/",
     id: "/",
     display: "standalone",

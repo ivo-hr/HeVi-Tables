@@ -62,7 +62,7 @@ export function DeviceNotificationSettings() {
             message:
               nextPermission === "denied"
                 ? t("El navegador las ha bloqueado. Desbloquéalas en sus ajustes.", "Your browser blocked them. Unblock them in its settings.")
-                : t("Sin permiso no hay avisos.", "No permission, no notifications.")
+                : t("Sin permiso del navegador no se pueden activar.", "They can't be turned on without the browser's permission.")
           });
           return;
         }
@@ -140,19 +140,9 @@ export function DeviceNotificationSettings() {
 
   return (
     <section className="appearance-card device-notification-card">
-      <div className="appearance-heading">
-        <span className="settings-block-icon">
-          <BellRing size={19} />
-        </span>
-        <div>
-          <span className="eyebrow">{t("Este dispositivo", "This device")}</span>
-          <h2>{t("Avisos aunque no mires", "Alerts even when you're not looking")}</h2>
-          <p>{t("Para que no te enteres el último.", "So you're not the last to know.")}</p>
-        </div>
-      </div>
 
       {supported === false ? (
-        <p className="form-message error">{t("Este navegador no admite notificaciones web.", "This browser doesn't do web notifications.")}</p>
+        <p className="form-message error">{t("Este navegador no admite notificaciones web.", "This browser doesn't support web notifications.")}</p>
       ) : (
         <div className="device-notification-body">
           <div className="device-status">
@@ -168,7 +158,7 @@ export function DeviceNotificationSettings() {
                     : t("Desactivadas", "Disabled")}
               </strong>
               <small>
-                {t("En iPhone o iPad, primero añade la webapp a la pantalla de inicio. Cosas de Apple.", "On iPhone or iPad, add the web app to your Home Screen first. Apple things.")}
+                {t("En iPhone o iPad, primero añade la app a la pantalla de inicio.", "On iPhone or iPad, add the app to your Home Screen first.")}
               </small>
             </span>
           </div>

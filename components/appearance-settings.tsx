@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { LoaderCircle, Monitor, Moon, Palette, Save, Sun } from "lucide-react";
+import { LoaderCircle, Monitor, Moon, Save, Sun } from "lucide-react";
 
 import { updateAppearanceAction } from "@/app/actions/preferences";
 import { useLanguage } from "@/components/language-provider";
@@ -53,16 +53,6 @@ export function AppearanceSettings({
 
   return (
     <section className="appearance-card">
-      <div className="appearance-heading">
-        <span className="settings-block-icon">
-          <Palette size={19} />
-        </span>
-        <div>
-          <span className="eyebrow">{t("Apariencia", "Appearance")}</span>
-          <h2>{t("Que no parezca el mismo sitio", "Change the look")}</h2>
-          <p>{t("No mejora tus resultados, pero algo es algo.", "It won't improve your results. It's something, though.")}</p>
-        </div>
-      </div>
 
       <form
         onSubmit={(event) => {

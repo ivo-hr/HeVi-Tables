@@ -103,23 +103,23 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
                 defaultValue={table.description ?? ""}
                 maxLength={280}
                 rows={4}
-                placeholder={t("Explica la tabla sin redactar unos estatutos.", "Explain the table without drafting a constitution.")}
+                placeholder={t("Qué se apuesta y cómo se gana.", "What's being bet on and how to win.")}
               />
-              <small className="field-help">{t("280 caracteres. No es una novela.", "280 characters. Not a novel.")}</small>
+              <small className="field-help">{t("Máximo 280 caracteres.", "280 characters max.")}</small>
             </label>
             <div className="field settings-format-field">
               <span>{t("Información de los registros", "Entry information")}</span>
               <SelectField
                 name="infoFormat"
                 value={infoFormat}
-                options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro. Comparable, a ser posible.", "One number per entry. Comparable, ideally.") }))}
+                options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro.", "One number per entry.") }))}
                 onValueChange={(value) => setInfoFormat(value as EntryInfoFormat)}
                 ariaLabel={t("Formato de información", "Information format")}
                 disabled={hasRows}
               />
               {hasRows ? (
                 <small className="field-help">
-                  {t("Ya hay registros. El formato no se toca.", "There are entries already. The format stays.")}
+                  {t("No se puede cambiar: ya hay registros.", "Can't be changed: there are entries already.")}
                 </small>
               ) : null}
             </div>
@@ -147,8 +147,8 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
               />
               <small className="field-help">
                 {table.closed
-                  ? t("Orientativa. No cambia nada de lo ya calculado.", "Just a guide. Doesn't change what's already scored.")
-                  : t("Opcional. No cierra nada sola.", "Optional. It won't close anything by itself.")}
+                  ? t("Solo informativa.", "For reference only.")
+                  : t("Opcional. No cierra la tabla sola.", "Optional. It doesn't close the table by itself.")}
               </small>
             </label>
           </div>
@@ -160,7 +160,7 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
             </span>
             <div>
               <strong>{t("Nueva portada", "New cover")}</strong>
-              <small>{t("Si no tocas nada, se queda la de ahora.", "Leave it alone and the current one stays.")}</small>
+              <small>{t("Si no la cambias, se queda la actual.", "If you don't change it, the current one stays.")}</small>
             </div>
           </div>
           <TableCoverEditor ref={coverRef} currentUrl={table.design_url} />

@@ -55,7 +55,6 @@ export default async function GroupsHome() {
       <header className="home-header">
         <div>
           <h1>{t("Tus grupos", "Your groups")}</h1>
-          <p>{t("Amistades puestas a prueba con puntos.", "Friendships, stress-tested with points.")}</p>
         </div>
         <AddGroupButton />
       </header>
@@ -63,7 +62,7 @@ export default async function GroupsHome() {
       <section className="my-groups-section" id="mis-grupos">
         {hasLoadError ? (
           <p className="form-message error">
-            {t("Los grupos no han querido cargar. Recarga y cruza los dedos.", "Groups refused to load. Refresh and cross your fingers.")}
+            {t("No se han podido cargar tus grupos. Recarga la página.", "Couldn't load your groups. Reload the page.")}
           </p>
         ) : groups.length ? (
           <div className="groups-grid">
@@ -85,8 +84,8 @@ export default async function GroupsHome() {
         ) : (
           <div className="empty-groups">
             <UsersRound size={36} />
-            <h2>{t("Ni un grupo. Qué paz.", "No groups. How peaceful.")}</h2>
-            <p>{t("Crea uno o pide un código a alguien con más vida social.", "Make one, or beg someone more popular for a code.")}</p>
+            <h2>{t("Todavía no tienes grupos", "No groups yet")}</h2>
+            <p>{t("Crea uno o pide el código a un amigo.", "Create one, or ask a friend for their code.")}</p>
           </div>
         )}
       </section>

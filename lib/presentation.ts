@@ -26,194 +26,194 @@ export function stableToneClass(seed: string) {
 
 export const SUCCESS_COPY = {
   rowAdded: [
-    "Añadido. Ya hay algo más que explicar.",
-    "Dentro. El ranking se pone nervioso.",
-    "Consta en acta. Negarlo ya no cuela.",
-    "Apuntado. Todo muy objetivo, claro.",
-    "Hecho. Otra fila para discutir."
+    "Registro añadido.",
+    "Apuntado.",
+    "Añadido a la tabla.",
+    "Registro guardado.",
+    "Hecho, ya está en la tabla."
   ],
   rowUpdated: [
-    "Guardado. La versión anterior nunca existió.",
-    "Corregido. Aquí no ha pasado nada.",
-    "Actualizado. Ahora sí cuadra.",
-    "Cambiado. Borra esa captura.",
-    "Listo. Coartada mejorada."
+    "Cambios guardados.",
+    "Registro actualizado.",
+    "Guardado.",
+    "Registro corregido.",
+    "Hecho."
   ],
   rowDeleted: [
-    "Borrado. Nunca ocurrió.",
-    "Fuera. El historial no hará comentarios.",
-    "Eliminado. Una prueba menos.",
-    "Retirado. Tú disimula.",
-    "Hecho. Ya no consta."
+    "Registro eliminado.",
+    "Borrado.",
+    "Eliminado de la tabla.",
+    "Registro borrado.",
+    "Hecho, ya no está."
   ],
   tableSettings: [
-    "Guardado. La tabla mantiene la compostura.",
-    "Cambios aplicados. Todo en orden.",
-    "Actualizada. Nadie sabrá lo que costó.",
-    "Guardado. Letra pequeña bajo control.",
-    "Al día. La burocracia puede irse."
+    "Ajustes guardados.",
+    "Tabla actualizada.",
+    "Guardado.",
+    "Cambios guardados.",
+    "Hecho."
   ],
   tableClosed: [
-    "Cerrada. Los puntos ya no aceptan sobornos.",
-    "Caso cerrado. Hay sentencia.",
-    "Se acabó. Reclamaciones, al archivo.",
-    "Resultado final. Ahora a fingir deportividad.",
-    "Cerrada. Que empiecen las excusas."
+    "Tabla cerrada. Puntos repartidos.",
+    "Cerrada. Ya no se puede editar.",
+    "Tabla cerrada.",
+    "Cerrada. Que nadie se queje.",
+    "Tabla cerrada. Resultado final."
   ],
   profileUpdated: [
-    "Perfil guardado. Sigues siendo tú.",
-    "Guardado. Tú, pero mejor documentado.",
-    "Perfil al día. Burocracia satisfecha.",
-    "Listo. Ya eres presentable.",
-    "Guardado. Expediente en orden."
+    "Perfil guardado.",
+    "Perfil actualizado.",
+    "Guardado.",
+    "Cambios guardados.",
+    "Hecho."
   ],
   appearanceSaved: [
-    "Guardado. Ahora parece a propósito.",
-    "Tema aplicado. Buen gusto registrado.",
-    "Colores guardados. Se acabó improvisar.",
-    "Listo. La app va vestida como dijiste.",
-    "Hecho. Cambio pequeño, mucha autoridad."
+    "Apariencia guardada.",
+    "Guardado.",
+    "Tema guardado.",
+    "Colores guardados.",
+    "Hecho."
   ],
   inviteRenewed: [
-    "Código nuevo. El viejo ya no abre nada.",
-    "Renovado. El anterior, jubilado.",
-    "Hecho. Frontera bajo control.",
-    "Listo. Los rezagados necesitarán el nuevo.",
-    "Código cambiado. Seguridad razonable."
+    "Código nuevo. El anterior ya no sirve.",
+    "Código renovado.",
+    "Hecho. El código viejo ya no funciona.",
+    "Código cambiado.",
+    "Nuevo código listo."
   ],
   groupIdentity: [
-    "Siglas guardadas. El grupo ya tiene placa.",
-    "Hecho. Tres símbolos bastan.",
-    "Guardado. Ahora el grupo firma así.",
-    "Siglas listas. Cortas y vuestras.",
-    "Guardado. Matrícula nueva."
+    "Siglas guardadas.",
+    "Siglas cambiadas.",
+    "Guardado.",
+    "Hecho.",
+    "Siglas actualizadas."
   ],
   pushEnabled: [
-    "Avisos activados. La tabla ya sabe dónde estás.",
-    "Activados. Adiós al silencio.",
-    "Avisos encendidos. Luego no digas que no.",
-    "Este dispositivo ya está avisado.",
-    "Listo. Las novedades te encontrarán."
+    "Avisos activados.",
+    "Activados en este dispositivo.",
+    "Hecho. Te avisaremos aquí.",
+    "Avisos encendidos.",
+    "Listo."
   ],
   pushDisabled: [
-    "Avisos desactivados. Un poco de paz.",
-    "Fuera avisos. Silencio.",
-    "Apagados. Lo que pase, pasará sin avisar.",
-    "Hecho. Este dispositivo se desentiende.",
-    "Silencio. La tabla puede esperar."
+    "Avisos desactivados.",
+    "Desactivados en este dispositivo.",
+    "Hecho. Aquí ya no te avisaremos.",
+    "Avisos apagados.",
+    "Listo."
   ]
 } as const;
 
 export const EMPTY_NOTIFICATION_COPY = [
-  { title: "Nada nuevo", body: "Por una vez, nadie ha tocado nada." },
-  { title: "Silencio administrativo", body: "Sospechoso." },
-  { title: "Sin novedades", body: "El caos se ha cogido la tarde libre." },
-  { title: "Aquí no pasa nada", body: "Disfrútalo mientras dure." },
-  { title: "Bandeja limpia", body: "Nadie ha dejado pruebas." }
+  { title: "Nada nuevo", body: "Cuando pase algo en tus grupos, aparecerá aquí." },
+  { title: "Sin avisos", body: "Cuando pase algo en tus grupos, aparecerá aquí." },
+  { title: "Todo tranquilo", body: "Cuando pase algo en tus grupos, aparecerá aquí." },
+  { title: "Nada nuevo", body: "Cuando pase algo en tus grupos, aparecerá aquí." },
+  { title: "Sin avisos", body: "Cuando pase algo en tus grupos, aparecerá aquí." }
 ] as const;
 
 export const TEST_NOTIFICATION_COPY = [
-  { title: "Avisos en servicio", body: "Funciona. La próxima vendrá con consecuencias." },
-  { title: "Te hemos encontrado", body: "Este dispositivo ya está en el ajo." },
-  { title: "Prueba recibida", body: "La tecnología cumple. No te acostumbres." },
-  { title: "Solo era un ensayo", body: "El siguiente puede traer puntos." },
-  { title: "Notificación operativa", body: "Ha sonado cuando tocaba. Todo un lujo. 🔔" }
+  { title: "Avisos activados", body: "Así te llegarán las novedades." },
+  { title: "Prueba de aviso", body: "Si ves esto, funciona." },
+  { title: "Avisos activados", body: "Si ves esto, funciona." },
+  { title: "Prueba de aviso", body: "Así te llegarán las novedades." },
+  { title: "Avisos activados", body: "Todo listo en este dispositivo." }
 ] as const;
 
 export const SUCCESS_COPY_EN: {
   [K in keyof typeof SUCCESS_COPY]: readonly [string, string, string, string, string];
 } = {
   rowAdded: [
-    "Added. One more thing to explain.",
-    "In. The leaderboard is sweating.",
-    "On the record. Too late to deny it.",
-    "Logged. Totally objective, obviously.",
-    "Done. Another row to argue about."
+    "Entry added.",
+    "Logged.",
+    "Added to the table.",
+    "Entry saved.",
+    "Done, it's on the table."
   ],
   rowUpdated: [
-    "Saved. The old version never existed.",
-    "Fixed. Nothing to see here.",
-    "Updated. Now it adds up.",
-    "Changed. Delete that screenshot.",
-    "Done. Better alibi."
+    "Changes saved.",
+    "Entry updated.",
+    "Saved.",
+    "Entry fixed.",
+    "Done."
   ],
   rowDeleted: [
-    "Deleted. Never happened.",
-    "Gone. History declines to comment.",
-    "Deleted. One less piece of evidence.",
-    "Removed. Act natural.",
-    "Done. Off the record."
+    "Entry deleted.",
+    "Deleted.",
+    "Removed from the table.",
+    "Entry removed.",
+    "Done, it's gone."
   ],
   tableSettings: [
-    "Saved. The table keeps its composure.",
-    "Changes applied. All in order.",
-    "Updated. Nobody needs to know how long that took.",
-    "Saved. Small print handled.",
-    "Up to date. Bureaucracy dismissed."
+    "Settings saved.",
+    "Table updated.",
+    "Saved.",
+    "Changes saved.",
+    "Done."
   ],
   tableClosed: [
-    "Closed. Points no longer accept bribes.",
-    "Case closed. The verdict is in.",
-    "It's over. Appeals go in the bin.",
-    "Final result. Now pretend to be a good sport.",
-    "Closed. Let the excuses begin."
+    "Table closed. Points handed out.",
+    "Closed. No more edits.",
+    "Table closed.",
+    "Closed. No complaints.",
+    "Table closed. Final result."
   ],
   profileUpdated: [
-    "Profile saved. Still you.",
-    "Saved. You, but better documented.",
-    "Profile updated. Paperwork satisfied.",
-    "Done. You're presentable now.",
-    "Saved. File in order."
+    "Profile saved.",
+    "Profile updated.",
+    "Saved.",
+    "Changes saved.",
+    "Done."
   ],
   appearanceSaved: [
-    "Saved. Looks intentional now.",
-    "Theme applied. Taste on record.",
-    "Colours saved. No more improvising.",
-    "Done. The app's wearing what you picked.",
-    "Done. Small change, big authority."
+    "Appearance saved.",
+    "Saved.",
+    "Theme saved.",
+    "Colours saved.",
+    "Done."
   ],
   inviteRenewed: [
-    "New code. The old one opens nothing.",
-    "Rotated. The old one's retired.",
-    "Done. Border secured.",
-    "Done. Latecomers need the new one.",
-    "Code changed. Reasonably secure again."
+    "New code. The old one no longer works.",
+    "Code renewed.",
+    "Done. The old code no longer works.",
+    "Code changed.",
+    "New code ready."
   ],
   groupIdentity: [
-    "Mark saved. The group has a badge now.",
-    "Done. Three symbols is plenty.",
-    "Saved. That's the group's signature now.",
-    "Mark ready. Short and yours.",
-    "Saved. New number plates."
+    "Mark saved.",
+    "Mark changed.",
+    "Saved.",
+    "Done.",
+    "Mark updated."
   ],
   pushEnabled: [
-    "Notifications on. The table knows where you live.",
-    "On. So much for peace and quiet.",
-    "Alerts on. Don't say we didn't warn you.",
-    "This device has been warned.",
-    "Done. News will find you."
+    "Notifications on.",
+    "Turned on for this device.",
+    "Done. We'll notify you here.",
+    "Notifications enabled.",
+    "All set."
   ],
   pushDisabled: [
-    "Notifications off. Some peace at last.",
-    "Off. Silence.",
-    "Alerts off. Whatever happens, happens quietly.",
-    "Done. This device is out of the loop.",
-    "Silence. The table can wait."
+    "Notifications off.",
+    "Turned off for this device.",
+    "Done. No more notifications here.",
+    "Notifications disabled.",
+    "All set."
   ]
 };
 
 export const EMPTY_NOTIFICATION_COPY_EN = [
-  { title: "Nothing new", body: "For once, nobody touched anything." },
-  { title: "Radio silence", body: "Suspicious." },
-  { title: "No updates", body: "Chaos took the afternoon off." },
-  { title: "Nothing happening", body: "Enjoy it while it lasts." },
-  { title: "All clear", body: "Nobody left any evidence." }
+  { title: "Nothing new", body: "When something happens in your groups, it'll show up here." },
+  { title: "No notifications", body: "When something happens in your groups, it'll show up here." },
+  { title: "All quiet", body: "When something happens in your groups, it'll show up here." },
+  { title: "Nothing new", body: "When something happens in your groups, it'll show up here." },
+  { title: "No notifications", body: "When something happens in your groups, it'll show up here." }
 ] as const;
 
 export const TEST_NOTIFICATION_COPY_EN = [
-  { title: "Notifications online", body: "It works. Next one comes with consequences." },
-  { title: "Found you", body: "This device is in the loop now." },
-  { title: "Test received", body: "Technology delivered. Don't get used to it." },
-  { title: "Just a drill", body: "The next one might involve points." },
-  { title: "Notifications operational", body: "Rang right on cue. What a luxury. 🔔" }
+  { title: "Notifications on", body: "This is how updates will reach you." },
+  { title: "Test notification", body: "If you can see this, it works." },
+  { title: "Notifications on", body: "If you can see this, it works." },
+  { title: "Test notification", body: "This is how updates will reach you." },
+  { title: "Notifications on", body: "All set on this device." }
 ] as const;

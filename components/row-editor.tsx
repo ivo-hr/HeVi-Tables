@@ -236,7 +236,7 @@ function EditableRowForm({
               maxLength={500}
               rows={2}
               defaultValue={row?.notes ?? ""}
-              placeholder={t("Qué apostáis, detalles, desempates…", "What you're betting, details, tie-breakers…")}
+              placeholder={t("Qué se apuesta, detalles…", "What's being bet on, details…")}
             />
           </label>
         )}
@@ -456,7 +456,7 @@ function RowDetailView({
             ))}
           </div>
         ) : (
-          <p className="row-detail-empty">{t("Sin fotos. Habrá que fiarse.", "No photos. You'll have to trust them.")}</p>
+          <p className="row-detail-empty">{t("Sin fotos.", "No photos.")}</p>
         )}
       </section>
       {onEdit ? (
@@ -603,8 +603,8 @@ export function CloseTableButton({ table }: { table: Pick<Table, "id"> }) {
       <div>
         <Trophy size={25} />
         <span>
-          <strong>{t("¿Resultados listos?", "Results ready?")}</strong>
-          <small>{t("Cerrar reparte los puntos. No hay marcha atrás.", "Closing hands out the points. No take-backs.")}</small>
+          <strong>{t("Cerrar la tabla", "Close the table")}</strong>
+          <small>{t("Se reparten los puntos y ya no se podrá editar.", "Points get handed out and nothing can be edited afterwards.")}</small>
         </span>
       </div>
       {state.message ? (
@@ -674,7 +674,7 @@ export function RowEditor({
           />
         ))
       ) : (
-        <div className="empty-inline">{t("Aquí nadie se ha mojado todavía.", "Nobody's committed to anything yet.")}</div>
+        <div className="empty-inline">{t("Todavía no hay registros.", "No entries yet.")}</div>
       )}
       {editable ? (
         <>

@@ -122,7 +122,7 @@ export function AuthForm() {
                 name="username"
                 minLength={1}
                 maxLength={30}
-                placeholder={t("¿Cómo te llamamos?", "What do we call you?")}
+                placeholder={t("Ej.: Ana", "e.g. Ana")}
                 autoComplete="nickname"
                 required
               />

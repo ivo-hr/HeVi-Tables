@@ -9,8 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("Privacidad y condiciones", "Privacy and terms"),
     description: t(
-      "Aviso legal, privacidad, cookies y condiciones de uso de Tablazo.",
-      "Tablazo legal notice, privacy, cookies and terms of use."
+      "Privacidad, cookies y condiciones de Tablazo.",
+      "Tablazo privacy, cookies and terms."
     )
   };
 }

@@ -41,7 +41,7 @@ export function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved?: 
           placeholder={profile.username.slice(0, 2).toUpperCase()}
           label={t("Elegir foto", "Choose photo")}
           editorEyebrow={t("Foto de perfil", "Profile photo")}
-          editorTitle={t("Elige tu mejor ángulo", "Pick your best angle")}
+          editorTitle={t("Recorta tu foto", "Crop your photo")}
           className="profile-image-upload"
           aspect="square"
           onFileChange={setAvatar}
