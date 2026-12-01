@@ -193,7 +193,7 @@ export function DeviceNotificationSettings() {
                       body: copy.body,
                       icon: "/icons/icon-192.png",
                       badge: "/icons/icon-192.png",
-                      tag: "hevi-test",
+                      tag: "tablazo-test",
                       data: { url: "/perfil" }
                     });
                   }}

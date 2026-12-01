@@ -2,7 +2,7 @@ export const APP_LOCALES = ["es", "en"] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
 
 export const DEFAULT_LOCALE: AppLocale = "es";
-export const LOCALE_COOKIE = "hevi_locale";
+export const LOCALE_COOKIE = "tablazo_locale";
 
 export function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === "string" && APP_LOCALES.includes(value as AppLocale);

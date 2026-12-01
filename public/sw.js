@@ -1,4 +1,4 @@
-const CACHE_NAME = "hevi-static-v3";
+const CACHE_NAME = "tablazo-static-v4";
 const STATIC_ASSETS = [
   "/offline",
   "/brand/logo.png",
@@ -58,15 +58,15 @@ self.addEventListener("push", (event) => {
   try {
     payload = event.data?.json() ?? {};
   } catch {
-    payload = { title: "HeVi", body: event.data?.text() ?? "Tienes una novedad." };
+    payload = { title: "Tablazo", body: event.data?.text() ?? "Tienes una novedad." };
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || "HeVi", {
+    self.registration.showNotification(payload.title || "Tablazo", {
       body: payload.body || "Tienes una novedad.",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      tag: payload.tag || "hevi-notification",
+      tag: payload.tag || "tablazo-notification",
       data: { url: payload.url || "/" }
     })
   );

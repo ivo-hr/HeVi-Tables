@@ -1,6 +1,6 @@
 # NC-OSL (Non-Commercial Open Source License)
 
-Copyright (c) 2026 HeVi-Tables contributors.
+Copyright (c) 2026 Tablazo contributors.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to use, copy, modify, merge, publish, and distribute the Software, subject to the following conditions:
 

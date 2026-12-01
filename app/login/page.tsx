@@ -27,8 +27,7 @@ export default async function LoginPage() {
             <Image src="/brand/logo.png" alt="" width={48} height={48} priority />
           </span>
           <span>
-            <strong>HeVi</strong>
-            <small>tables</small>
+            <strong>Tablazo</strong>
           </span>
         </div>
         <div className="auth-story-copy">

@@ -1,4 +1,4 @@
-const PLACEHOLDER_ORIGIN = "https://hevi.invalid";
+const PLACEHOLDER_ORIGIN = "https://tablazo.invalid";
 
 /**
  * Returns `value` only when it is a same-origin path such as `/grupos/1`.
