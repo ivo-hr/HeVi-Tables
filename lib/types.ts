@@ -121,6 +121,8 @@ export type ActionResult = {
   ok: boolean;
   message?: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  /** Where the client should navigate after a successful create. */
+  redirectTo?: string;
 };
 
 export const INITIAL_ACTION_RESULT: ActionResult = { ok: false };

@@ -41,11 +41,11 @@ export function LegalDisclosure() {
         </span>
         <div>
           <span className="eyebrow">{t("Información legal", "Legal information")}</span>
-          <h2>{t("La letra pequeña, sin esconderla", "The small print, without hiding it")}</h2>
+          <h2>{t("La letra pequeña, sin esconderla", "The small print, not hidden")}</h2>
           <p>
             {t(
-              "Resumen claro del responsable, el servicio y el uso de tus datos.",
-              "A clear summary of who runs the service and how your data is used."
+              "Quién está detrás y qué se hace con tus datos.",
+              "Who runs this and what happens to your data."
             )}
           </p>
         </div>

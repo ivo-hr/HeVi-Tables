@@ -50,8 +50,8 @@ export default async function NewTablePage({ params }: NewTablePageProps) {
         <h1>{t("Empieza por el lienzo.", "Start with the canvas.")}</h1>
         <p>
           {t(
-            "Esta tabla será visible para el grupo. Después podrás elegir como participantes únicamente a sus miembros.",
-            "This table will be visible to the group. You will then be able to choose only its members as participants."
+            "La verá todo el grupo. Y solo juegan los del grupo.",
+            "The whole group sees it. Only members get to play."
           )}
         </p>
       </header>

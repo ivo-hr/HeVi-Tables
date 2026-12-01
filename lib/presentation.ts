@@ -26,194 +26,194 @@ export function stableToneClass(seed: string) {
 
 export const SUCCESS_COPY = {
   rowAdded: [
-    "Registro añadido. La tabla ya tiene otra cosa que explicar.",
-    "Añadido. El ranking acaba de ponerse nervioso.",
-    "Consta en acta. Negarlo ya llega tarde.",
-    "Registro dentro. Todo muy objetivo, por supuesto.",
-    "Hecho. Otra fila para discutir con datos."
+    "Añadido. Ya hay algo más que explicar.",
+    "Dentro. El ranking se pone nervioso.",
+    "Consta en acta. Negarlo ya no cuela.",
+    "Apuntado. Todo muy objetivo, claro.",
+    "Hecho. Otra fila para discutir."
   ],
   rowUpdated: [
-    "Cambios guardados. La versión anterior queda convenientemente olvidada.",
-    "Registro corregido. Aquí no ha pasado nada.",
-    "Actualizado. La realidad vuelve a encajar.",
-    "Cambios dentro. Que nadie cite la captura anterior.",
-    "Listo. La fila tiene ahora una coartada mejor."
+    "Guardado. La versión anterior nunca existió.",
+    "Corregido. Aquí no ha pasado nada.",
+    "Actualizado. Ahora sí cuadra.",
+    "Cambiado. Borra esa captura.",
+    "Listo. Coartada mejorada."
   ],
   rowDeleted: [
-    "Registro eliminado. Oficialmente nunca ocurrió.",
-    "Fila fuera. El historial prefiere no comentar.",
-    "Eliminado. Una prueba menos en circulación.",
-    "Registro retirado. Sigamos con naturalidad.",
-    "Hecho. Ese asunto ha dejado de constar."
+    "Borrado. Nunca ocurrió.",
+    "Fuera. El historial no hará comentarios.",
+    "Eliminado. Una prueba menos.",
+    "Retirado. Tú disimula.",
+    "Hecho. Ya no consta."
   ],
   tableSettings: [
-    "Ajustes guardados. La tabla mantiene la compostura.",
-    "Cambios aplicados. El expediente vuelve a estar presentable.",
-    "Tabla actualizada. Nadie tiene por qué saber cuánto costó.",
-    "Guardado. La letra pequeña ya está bajo control.",
-    "Todo al día. La burocracia puede retirarse."
+    "Guardado. La tabla mantiene la compostura.",
+    "Cambios aplicados. Todo en orden.",
+    "Actualizada. Nadie sabrá lo que costó.",
+    "Guardado. Letra pequeña bajo control.",
+    "Al día. La burocracia puede irse."
   ],
   tableClosed: [
-    "Tabla cerrada. Los puntos ya no aceptan sobornos.",
-    "Caso cerrado. El ranking ha dictado sentencia.",
-    "Se acabó. Las reclamaciones van directas al archivo.",
-    "Resultado definitivo. Ahora toca fingir deportividad.",
-    "Tabla cerrada y cuentas hechas. Que empiece la versión de cada uno."
+    "Cerrada. Los puntos ya no aceptan sobornos.",
+    "Caso cerrado. Hay sentencia.",
+    "Se acabó. Reclamaciones, al archivo.",
+    "Resultado final. Ahora a fingir deportividad.",
+    "Cerrada. Que empiecen las excusas."
   ],
   profileUpdated: [
-    "Perfil actualizado. La identidad oficial queda aprobada.",
-    "Cambios guardados. Sigues siendo tú, pero mejor documentado.",
-    "Perfil al día. La administración respira tranquila.",
-    "Listo. Tu versión pública ya está presentable.",
-    "Guardado. El expediente personal queda en orden."
+    "Perfil guardado. Sigues siendo tú.",
+    "Guardado. Tú, pero mejor documentado.",
+    "Perfil al día. Burocracia satisfecha.",
+    "Listo. Ya eres presentable.",
+    "Guardado. Expediente en orden."
   ],
   appearanceSaved: [
-    "Apariencia guardada. Ahora sí parece intencionado.",
-    "Tema aplicado. El buen gusto queda registrado.",
-    "Colores guardados. La interfaz deja de improvisar.",
-    "Listo. La app ya viste como le has dicho.",
-    "Aspecto actualizado. Pequeño cambio, autoridad inmediata."
+    "Guardado. Ahora parece a propósito.",
+    "Tema aplicado. Buen gusto registrado.",
+    "Colores guardados. Se acabó improvisar.",
+    "Listo. La app va vestida como dijiste.",
+    "Hecho. Cambio pequeño, mucha autoridad."
   ],
   inviteRenewed: [
-    "Código renovado. El anterior ya no abre ninguna puerta.",
-    "Código nuevo. El viejo puede jubilarse sin ceremonia.",
-    "Acceso renovado. La frontera vuelve a estar bajo control.",
-    "Hecho. Quien llegue tarde necesitará el código nuevo.",
-    "Código cambiado. Seguridad razonable restaurada."
+    "Código nuevo. El viejo ya no abre nada.",
+    "Renovado. El anterior, jubilado.",
+    "Hecho. Frontera bajo control.",
+    "Listo. Los rezagados necesitarán el nuevo.",
+    "Código cambiado. Seguridad razonable."
   ],
   groupIdentity: [
-    "Siglas guardadas. El grupo ya tiene placa propia.",
-    "Identidad actualizada. Tres símbolos bastan para hacerse notar.",
-    "Cambio aplicado. El grupo ya firma como corresponde.",
-    "Siglas listas. Breve, claro y oficialmente vuestro.",
-    "Guardado. El grupo acaba de estrenar matrícula."
+    "Siglas guardadas. El grupo ya tiene placa.",
+    "Hecho. Tres símbolos bastan.",
+    "Guardado. Ahora el grupo firma así.",
+    "Siglas listas. Cortas y vuestras.",
+    "Guardado. Matrícula nueva."
   ],
   pushEnabled: [
-    "Avisos activados. Ahora la tabla puede encontrarte.",
-    "Notificaciones listas. El silencio deja de estar garantizado.",
-    "Avisos encendidos. No diremos que no te advertimos.",
-    "Este dispositivo queda informado oficialmente.",
-    "Listo. Las novedades ya saben dónde localizarte."
+    "Avisos activados. La tabla ya sabe dónde estás.",
+    "Activados. Adiós al silencio.",
+    "Avisos encendidos. Luego no digas que no.",
+    "Este dispositivo ya está avisado.",
+    "Listo. Las novedades te encontrarán."
   ],
   pushDisabled: [
-    "Avisos desactivados. Recuperas un poco de paz.",
-    "Notificaciones fuera. El dispositivo guarda silencio.",
-    "Avisos apagados. Lo que pase, pasará sin llamar.",
-    "Hecho. Este dispositivo queda fuera del circuito.",
-    "Silencio restaurado. La tabla tendrá que esperar."
+    "Avisos desactivados. Un poco de paz.",
+    "Fuera avisos. Silencio.",
+    "Apagados. Lo que pase, pasará sin avisar.",
+    "Hecho. Este dispositivo se desentiende.",
+    "Silencio. La tabla puede esperar."
   ]
 } as const;
 
 export const EMPTY_NOTIFICATION_COPY = [
   { title: "Nada nuevo", body: "Por una vez, nadie ha tocado nada." },
-  { title: "Silencio administrativo", body: "Sospechosamente eficiente." },
-  { title: "Sin novedades", body: "El caos se ha tomado la tarde libre." },
+  { title: "Silencio administrativo", body: "Sospechoso." },
+  { title: "Sin novedades", body: "El caos se ha cogido la tarde libre." },
   { title: "Aquí no pasa nada", body: "Disfrútalo mientras dure." },
-  { title: "Bandeja limpia", body: "Nadie ha dejado pruebas recientes." }
+  { title: "Bandeja limpia", body: "Nadie ha dejado pruebas." }
 ] as const;
 
 export const TEST_NOTIFICATION_COPY = [
-  { title: "Avisos en servicio", body: "La prueba funciona. La próxima ya puede traer consecuencias." },
-  { title: "Te hemos encontrado", body: "Todo correcto. Este dispositivo ya está en el circuito." },
-  { title: "Prueba recibida", body: "La tecnología cumple. No conviene acostumbrarse." },
-  { title: "Esto era solo un ensayo", body: "El siguiente aviso podría venir con puntos de por medio." },
-  { title: "Notificación operativa", body: "Ha sonado cuando debía. Un lujo poco habitual. 🔔" }
+  { title: "Avisos en servicio", body: "Funciona. La próxima vendrá con consecuencias." },
+  { title: "Te hemos encontrado", body: "Este dispositivo ya está en el ajo." },
+  { title: "Prueba recibida", body: "La tecnología cumple. No te acostumbres." },
+  { title: "Solo era un ensayo", body: "El siguiente puede traer puntos." },
+  { title: "Notificación operativa", body: "Ha sonado cuando tocaba. Todo un lujo. 🔔" }
 ] as const;
 
 export const SUCCESS_COPY_EN: {
   [K in keyof typeof SUCCESS_COPY]: readonly [string, string, string, string, string];
 } = {
   rowAdded: [
-    "Entry added. The table now has one more thing to explain.",
-    "Added. The leaderboard just got nervous.",
-    "On the record. Denial is now a little late.",
-    "Entry saved. Entirely objective, obviously.",
-    "Done. Another row to argue over with data."
+    "Added. One more thing to explain.",
+    "In. The leaderboard is sweating.",
+    "On the record. Too late to deny it.",
+    "Logged. Totally objective, obviously.",
+    "Done. Another row to argue about."
   ],
   rowUpdated: [
-    "Changes saved. The previous version is conveniently forgotten.",
-    "Entry corrected. Nothing to see here.",
-    "Updated. Reality fits again.",
-    "Changes saved. Please ignore the earlier screenshot.",
-    "Done. This entry now has a better alibi."
+    "Saved. The old version never existed.",
+    "Fixed. Nothing to see here.",
+    "Updated. Now it adds up.",
+    "Changed. Delete that screenshot.",
+    "Done. Better alibi."
   ],
   rowDeleted: [
-    "Entry deleted. Officially, it never happened.",
-    "Row removed. The history declines to comment.",
-    "Deleted. One less piece of evidence in circulation.",
-    "Entry withdrawn. Let us proceed naturally.",
-    "Done. That matter is no longer on the record."
+    "Deleted. Never happened.",
+    "Gone. History declines to comment.",
+    "Deleted. One less piece of evidence.",
+    "Removed. Act natural.",
+    "Done. Off the record."
   ],
   tableSettings: [
-    "Settings saved. The table maintains its composure.",
-    "Changes applied. The file is presentable again.",
-    "Table updated. Nobody needs to know how long it took.",
-    "Saved. The small print is under control.",
-    "All up to date. The bureaucracy may leave."
+    "Saved. The table keeps its composure.",
+    "Changes applied. All in order.",
+    "Updated. Nobody needs to know how long that took.",
+    "Saved. Small print handled.",
+    "Up to date. Bureaucracy dismissed."
   ],
   tableClosed: [
-    "Table closed. The points no longer accept bribes.",
-    "Case closed. The leaderboard has ruled.",
-    "It is over. Appeals go straight to the archive.",
-    "Final result. Time to pretend to be sporting.",
-    "Table closed and scores settled. Let every version of events begin."
+    "Closed. Points no longer accept bribes.",
+    "Case closed. The verdict is in.",
+    "It's over. Appeals go in the bin.",
+    "Final result. Now pretend to be a good sport.",
+    "Closed. Let the excuses begin."
   ],
   profileUpdated: [
-    "Profile updated. The official identity is approved.",
-    "Changes saved. Still you, just better documented.",
-    "Profile up to date. Administration breathes again.",
-    "Done. Your public version is presentable.",
-    "Saved. The personal file is in order."
+    "Profile saved. Still you.",
+    "Saved. You, but better documented.",
+    "Profile updated. Paperwork satisfied.",
+    "Done. You're presentable now.",
+    "Saved. File in order."
   ],
   appearanceSaved: [
-    "Appearance saved. It looks intentional now.",
-    "Theme applied. Good taste is now on record.",
-    "Colours saved. The interface has stopped improvising.",
-    "Done. The app is wearing what you told it to.",
-    "Appearance updated. Small change, immediate authority."
+    "Saved. Looks intentional now.",
+    "Theme applied. Taste on record.",
+    "Colours saved. No more improvising.",
+    "Done. The app's wearing what you picked.",
+    "Done. Small change, big authority."
   ],
   inviteRenewed: [
-    "Code rotated. The old one opens no doors.",
-    "New code. The old one may retire quietly.",
-    "Access renewed. The border is under control again.",
-    "Done. Late arrivals will need the new code.",
-    "Code changed. Reasonable security restored."
+    "New code. The old one opens nothing.",
+    "Rotated. The old one's retired.",
+    "Done. Border secured.",
+    "Done. Latecomers need the new one.",
+    "Code changed. Reasonably secure again."
   ],
   groupIdentity: [
-    "Mark saved. The group has its own badge now.",
-    "Identity updated. Three symbols are enough to make an entrance.",
-    "Change applied. The group now signs properly.",
-    "Mark ready. Brief, clear and officially yours.",
-    "Saved. The group has new number plates."
+    "Mark saved. The group has a badge now.",
+    "Done. Three symbols is plenty.",
+    "Saved. That's the group's signature now.",
+    "Mark ready. Short and yours.",
+    "Saved. New number plates."
   ],
   pushEnabled: [
-    "Notifications enabled. The table can find you now.",
-    "Notifications ready. Silence is no longer guaranteed.",
-    "Alerts on. Do not say nobody warned you.",
-    "This device has been officially informed.",
-    "Done. Updates now know where to find you."
+    "Notifications on. The table knows where you live.",
+    "On. So much for peace and quiet.",
+    "Alerts on. Don't say we didn't warn you.",
+    "This device has been warned.",
+    "Done. News will find you."
   ],
   pushDisabled: [
-    "Notifications disabled. A little peace is restored.",
-    "Notifications off. The device falls silent.",
-    "Alerts off. Whatever happens will not knock.",
+    "Notifications off. Some peace at last.",
+    "Off. Silence.",
+    "Alerts off. Whatever happens, happens quietly.",
     "Done. This device is out of the loop.",
-    "Silence restored. The table will have to wait."
+    "Silence. The table can wait."
   ]
 };
 
 export const EMPTY_NOTIFICATION_COPY_EN = [
-  { title: "Nothing new", body: "For once, nobody has touched anything." },
-  { title: "Administrative silence", body: "Suspiciously efficient." },
-  { title: "No updates", body: "Chaos has taken the afternoon off." },
-  { title: "Nothing happening here", body: "Enjoy it while it lasts." },
-  { title: "Clean inbox", body: "Nobody has left fresh evidence." }
+  { title: "Nothing new", body: "For once, nobody touched anything." },
+  { title: "Radio silence", body: "Suspicious." },
+  { title: "No updates", body: "Chaos took the afternoon off." },
+  { title: "Nothing happening", body: "Enjoy it while it lasts." },
+  { title: "All clear", body: "Nobody left any evidence." }
 ] as const;
 
 export const TEST_NOTIFICATION_COPY_EN = [
-  { title: "Notifications online", body: "The test works. The next one may have consequences." },
-  { title: "We found you", body: "All good. This device is now in the loop." },
-  { title: "Test received", body: "Technology delivered. Best not get used to it." },
-  { title: "This was only a drill", body: "The next alert may involve points." },
-  { title: "Notifications operational", body: "It rang when it should. A rare luxury. 🔔" }
+  { title: "Notifications online", body: "It works. Next one comes with consequences." },
+  { title: "Found you", body: "This device is in the loop now." },
+  { title: "Test received", body: "Technology delivered. Don't get used to it." },
+  { title: "Just a drill", body: "The next one might involve points." },
+  { title: "Notifications operational", body: "Rang right on cue. What a luxury. 🔔" }
 ] as const;

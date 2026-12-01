@@ -44,13 +44,13 @@ export function LanguageSettings() {
           <h2>{t("Elige cómo habla Tablazo", "Choose how Tablazo speaks")}</h2>
           <p>
             {t(
-              "Se guarda en tu cuenta y también en este navegador.",
-              "It is saved to your account and in this browser."
+              "Se guarda en tu cuenta y en este navegador.",
+              "Saved to your account and this browser."
             )}
           </p>
         </div>
       </div>
-      <div className="language-options" role="radiogroup" aria-label={t("Idioma de la aplicación", "Application language")}>
+      <div className="language-options" role="radiogroup" aria-label={t("Idioma de la aplicación", "App language")}>
         {languages.map((language) => (
           <button
             key={language.value}

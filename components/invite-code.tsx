@@ -25,7 +25,7 @@ export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
       <div>
         <span className="eyebrow">{t("Comparte el acceso", "Share access")}</span>
         <h2>{t("Código del grupo", "Group code")}</h2>
-        <p>{t("Cualquiera que tenga este código puede entrar.", "Anyone with this code can join.")}</p>
+        <p>{t("Quien tenga el código, entra. Ojo a quién se lo das.", "Anyone with this code gets in. Choose wisely.")}</p>
       </div>
       <div className="invite-code-row">
         <code>{code}</code>
@@ -39,7 +39,7 @@ export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
               setMessage(undefined);
               window.setTimeout(() => setCopied(false), 1800);
             } catch {
-              setMessage(t("No se pudo copiar. Mantén pulsado el código para seleccionarlo.", "Could not copy it. Press and hold the code to select it."));
+              setMessage(t("No se ha copiado. Mantén pulsado el código y cópialo a mano.", "Copy failed. Long-press the code and do it by hand."));
             }
           }}
         >

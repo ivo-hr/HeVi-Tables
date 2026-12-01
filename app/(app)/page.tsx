@@ -1,8 +1,8 @@
-import { ArrowDown, Sparkles, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 
 import { ConfigurationNeeded } from "@/components/configuration-needed";
 import { GroupCard } from "@/components/group-card";
-import { GroupForm } from "@/components/group-forms";
+import { AddGroupButton } from "@/components/add-group-button";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getServerTranslator } from "@/lib/i18n-server";
 import { requireUser } from "@/lib/supabase/server";
@@ -52,49 +52,18 @@ export default async function GroupsHome() {
 
   return (
     <div className="groups-home">
-      <section className="groups-hero">
+      <header className="home-header">
         <div>
-          <span className="eyebrow">
-            <Sparkles size={14} />
-            {t("Tus grupos", "Your groups")}
-          </span>
-          <h1>
-            {t("Organiza el caos.", "Organise the chaos.")}
-            <br />
-            {t("Luego,", "Then,")} <em>{t("los datos.", "the data.")}</em>
-          </h1>
-          <p>
-            {t(
-              "Cada grupo mantiene sus tablas, su ránking y sus decisiones cuestionables en un mismo sitio.",
-              "Each group keeps its tables, leaderboard and questionable decisions in one place."
-            )}
-          </p>
-          <a href="#mis-grupos" className="hero-text-link">
-            {t("Ver mis grupos", "View my groups")} <ArrowDown size={17} />
-          </a>
+          <h1>{t("Tus grupos", "Your groups")}</h1>
+          <p>{t("Amistades puestas a prueba con puntos.", "Friendships, stress-tested with points.")}</p>
         </div>
-        <div className="groups-hero-orbit" aria-hidden="true">
-          <span className="orbit-main">
-            <UsersRound size={46} />
-          </span>
-          <span className="orbit-dot dot-one" />
-          <span className="orbit-dot dot-two" />
-          <span className="orbit-dot dot-three" />
-        </div>
-      </section>
+        <AddGroupButton />
+      </header>
 
       <section className="my-groups-section" id="mis-grupos">
-        <div className="section-title-row">
-          <div>
-            <span className="eyebrow">{t("Tus espacios", "Your spaces")}</span>
-            <h2>{t("Mis grupos", "My groups")}</h2>
-          </div>
-          {groups.length ? <span className="open-count">{groups.length} {t("activos", "active")}</span> : null}
-        </div>
-
         {hasLoadError ? (
           <p className="form-message error">
-            {t("No se pudieron cargar los grupos. Comprueba que la nueva migración esté aplicada.", "Groups could not be loaded. Check that the latest migration has been applied.")}
+            {t("Los grupos no han querido cargar. Recarga y cruza los dedos.", "Groups refused to load. Refresh and cross your fingers.")}
           </p>
         ) : groups.length ? (
           <div className="groups-grid">
@@ -116,16 +85,12 @@ export default async function GroupsHome() {
         ) : (
           <div className="empty-groups">
             <UsersRound size={36} />
-            <h2>{t("Aquí aparecerán tus grupos", "Your groups will appear here")}</h2>
-            <p>{t("Crea uno nuevo o entra con el código que te pase un amigo.", "Create one or join with a code shared by a friend.")}</p>
+            <h2>{t("Ni un grupo. Qué paz.", "No groups. How peaceful.")}</h2>
+            <p>{t("Crea uno o pide un código a alguien con más vida social.", "Make one, or beg someone more popular for a code.")}</p>
           </div>
         )}
       </section>
 
-      <section className="group-actions-grid" aria-label={t("Añadir un grupo", "Add a group")}>
-        <GroupForm mode="create" />
-        <GroupForm mode="join" />
-      </section>
     </div>
   );
 }

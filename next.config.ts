@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       bodySizeLimit: "5mb"
+    },
+    // Keep visited pages in the client router cache so back/forward and
+    // tab hopping are instant. Every mutation calls revalidatePath(), which
+    // clears this cache, so nobody sees stale data after changing something.
+    staleTimes: {
+      dynamic: 30,
+      static: 300
     }
   },
   async headers() {

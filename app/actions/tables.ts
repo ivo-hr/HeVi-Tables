@@ -3,7 +3,6 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { prepareStoredImage } from "@/lib/image-processing";
@@ -74,7 +73,7 @@ export async function createTableAction(
     .maybeSingle();
 
   if (!membership) {
-    return { ok: false, message: t("Necesitas pertenecer al grupo para crear tablas.", "You must belong to the group to create tables.") };
+    return { ok: false, message: t("Para crear tablas hay que estar en el grupo.", "You need to be in the group to create tables.") };
   }
 
   let preparedDesign: Awaited<ReturnType<typeof prepareStoredImage>>;
@@ -83,7 +82,7 @@ export async function createTableAction(
   } catch {
     return {
       ok: false,
-      message: t("No pudimos preparar la portada. Prueba con otra imagen.", "We could not prepare the cover. Try another image.")
+      message: t("La portada no ha querido colaborar. Prueba otra imagen.", "That cover wouldn't cooperate. Try another image.")
     };
   }
 
@@ -99,7 +98,7 @@ export async function createTableAction(
   if (uploadError) {
     return {
       ok: false,
-      message: safeMessage(uploadError.message, t("No se pudo subir la portada.", "The cover could not be uploaded."), locale === "en")
+      message: safeMessage(uploadError.message, t("No se pudo subir la portada.", "Couldn't upload the cover."), locale === "en")
     };
   }
 
@@ -129,13 +128,15 @@ export async function createTableAction(
     await supabase.storage.from("tablas_disenos").remove([designPath]);
     return {
       ok: false,
-      message: safeMessage(error?.message ?? "", t("No se pudo crear la tabla.", "The table could not be created."), locale === "en")
+      message: safeMessage(error?.message ?? "", t("No se pudo crear la tabla.", "Couldn't create the table."), locale === "en")
     };
   }
 
   revalidatePath("/");
   revalidatePath(`/grupos/${groupId.data}`);
-  redirect(`/grupos/${groupId.data}/tablas/${data.id}`);
+  // Returned instead of redirect(): the client wraps the call in try/catch and
+  // a thrown NEXT_REDIRECT would flash an error right before navigating.
+  return { ok: true, redirectTo: `/grupos/${groupId.data}/tablas/${data.id}` };
 }
 
 async function getOwnedTable(tableId: string, t: Translator) {
@@ -152,7 +153,7 @@ async function getOwnedTable(tableId: string, t: Translator) {
     .single();
 
   if (error || !data) {
-    return { error: t("No se encontró la tabla.", "The table could not be found.") } as const;
+    return { error: t("No se encontró la tabla.", "Table not found.") } as const;
   }
   if (data.creator_id !== user.id) {
     return { error: t("Solo el creador puede editar esta tabla.", "Only the creator can edit this table.") } as const;
@@ -187,7 +188,7 @@ async function getMemberTable(tableId: string, t: Translator) {
     .single();
 
   if (error || !data) {
-    return { error: t("No se encontró la tabla.", "The table could not be found.") } as const;
+    return { error: t("No se encontró la tabla.", "Table not found.") } as const;
   }
 
   const { data: membership } = await supabase
@@ -198,7 +199,7 @@ async function getMemberTable(tableId: string, t: Translator) {
     .maybeSingle();
 
   if (!membership) {
-    return { error: t("Necesitas pertenecer al grupo para editar filas.", "You must belong to the group to edit entries.") } as const;
+    return { error: t("Para tocar filas hay que estar en el grupo.", "You need to be in the group to edit entries.") } as const;
   }
 
   return { supabase, user, table: data } as const;
@@ -264,7 +265,7 @@ export async function updateTableSettingsAction(
     } catch {
       return {
         ok: false,
-        message: t("No pudimos preparar la portada. Prueba con otra imagen.", "We could not prepare the cover. Try another image.")
+        message: t("La portada no ha querido colaborar. Prueba otra imagen.", "That cover wouldn't cooperate. Try another image.")
       };
     }
     designPath = `${owned.user.id}/${randomUUID()}.${preparedDesign.extension}`;
@@ -279,7 +280,7 @@ export async function updateTableSettingsAction(
     if (uploadError) {
       return {
         ok: false,
-        message: safeMessage(uploadError.message, t("No se pudo subir la nueva portada.", "The new cover could not be uploaded."), locale === "en")
+        message: safeMessage(uploadError.message, t("No se pudo subir la nueva portada.", "Couldn't upload the new cover."), locale === "en")
       };
     }
 
@@ -305,7 +306,7 @@ export async function updateTableSettingsAction(
     }
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudieron guardar los ajustes.", "Settings could not be saved."), locale === "en")
+      message: safeMessage(error.message, t("No se pudieron guardar los ajustes.", "Couldn't save the settings."), locale === "en")
     };
   }
 
@@ -339,7 +340,7 @@ function getRowValues(formData: FormData, table: Table, t: Translator) {
 
   if (!base.success) {
     return {
-      error: t("Selecciona participantes válidos y revisa las notas.", "Select valid participants and check the entry details."),
+      error: t("Selecciona participantes válidos y revisa las notas.", "Pick valid participants and check the notes."),
       fieldErrors: flattenZodErrors(base.error, t)
     } as const;
   }
@@ -348,7 +349,7 @@ function getRowValues(formData: FormData, table: Table, t: Translator) {
   let pointsReceivable: number | null = null;
 
   if (table.info_format === "number" && base.data.numericValue === null) {
-    return { error: t("Escribe la cantidad de este registro.", "Enter the value for this entry.") } as const;
+    return { error: t("Falta la cantidad.", "The number's missing.") } as const;
   }
 
   if (table.point_system === "EC") {
@@ -369,14 +370,14 @@ function getRowValues(formData: FormData, table: Table, t: Translator) {
       table.point_system === "Pod" &&
       (position === null || !Number.isFinite(position) || position < 1)
     ) {
-      return { error: t("Indica una posición positiva.", "Enter a positive position.") } as const;
+      return { error: t("La posición tiene que ser positiva.", "Position has to be positive.") } as const;
     }
     if (
       table.point_system === "WtA" &&
       position !== null &&
       position !== 1
     ) {
-      return { error: t("En WtA una fila solo puede marcarse como ganadora.", "In winner-takes-all, an entry can only be marked as the winner.") } as const;
+      return { error: t("En WtA una fila gana o no gana. No hay más.", "In winner-takes-all, an entry wins or it doesn't.") } as const;
     }
   }
 
@@ -433,8 +434,8 @@ async function uploadEvidenceFiles(
     return {
       error:
         error instanceof Error
-          ? safeMessage(error.message, t("No se pudieron subir las evidencias.", "The evidence could not be uploaded."), useFallback)
-          : t("No se pudieron subir las evidencias.", "The evidence could not be uploaded.")
+          ? safeMessage(error.message, t("No se pudieron subir las evidencias.", "Couldn't upload the evidence."), useFallback)
+          : t("No se pudieron subir las evidencias.", "Couldn't upload the evidence.")
     } as const;
   }
 }
@@ -456,7 +457,7 @@ export async function addRowAction(formData: FormData): Promise<ActionResult> {
 
   const files = evidenceFiles(formData);
   if (files.length > MAX_EVIDENCE_FILES) {
-    return { ok: false, message: t("Cada registro admite como máximo 3 evidencias.", "Each entry supports up to 3 pieces of evidence.") };
+    return { ok: false, message: t("Máximo 3 pruebas por registro. No es un juicio.", "Max 3 photos per entry. It's not a trial.") };
   }
   const uploaded = await uploadEvidenceFiles(ctx, files, t, locale === "en");
   if ("error" in uploaded) return { ok: false, message: uploaded.error };
@@ -473,7 +474,7 @@ export async function addRowAction(formData: FormData): Promise<ActionResult> {
     }
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudo añadir la fila.", "The entry could not be added."), locale === "en")
+      message: safeMessage(error.message, t("No se pudo añadir la fila.", "Couldn't add the entry."), locale === "en")
     };
   }
 
@@ -503,7 +504,7 @@ export async function updateRowAction(
     .eq("table_id", ctx.table.id)
     .single();
 
-  if (!existingRow) return { ok: false, message: t("No se encontró la fila.", "The entry could not be found.") };
+  if (!existingRow) return { ok: false, message: t("No se encontró la fila.", "Entry not found.") };
 
   const values = getRowValues(formData, ctx.table, t);
   if ("error" in values) {
@@ -520,7 +521,7 @@ export async function updateRowAction(
     .filter((path) => existingRow.evidence_paths.includes(path));
   const files = evidenceFiles(formData);
   if (retainedPaths.length + files.length > MAX_EVIDENCE_FILES) {
-    return { ok: false, message: t("Cada registro admite como máximo 3 evidencias.", "Each entry supports up to 3 pieces of evidence.") };
+    return { ok: false, message: t("Máximo 3 pruebas por registro. No es un juicio.", "Max 3 photos per entry. It's not a trial.") };
   }
   const uploaded = await uploadEvidenceFiles(ctx, files, t, locale === "en");
   if ("error" in uploaded) return { ok: false, message: uploaded.error };
@@ -537,7 +538,7 @@ export async function updateRowAction(
     }
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudo actualizar la fila.", "The entry could not be updated."), locale === "en")
+      message: safeMessage(error.message, t("No se pudo actualizar la fila.", "Couldn't update the entry."), locale === "en")
     };
   }
 
@@ -581,7 +582,7 @@ export async function deleteRowAction(
     .eq("table_id", ctx.table.id);
 
   if (error) {
-    return { ok: false, message: t("No se pudo eliminar la fila.", "The entry could not be deleted.") };
+    return { ok: false, message: t("No se pudo eliminar la fila.", "Couldn't delete the entry.") };
   }
 
   if (existingRow?.evidence_paths.length) {
@@ -613,7 +614,7 @@ export async function closeTableAction(
   if (error) {
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudo cerrar la tabla.", "The table could not be closed."), locale === "en")
+      message: safeMessage(error.message, t("No se pudo cerrar la tabla.", "Couldn't close the table."), locale === "en")
     };
   }
 

@@ -25,8 +25,12 @@ export type ProcessedClientImage = {
   height: number;
 };
 
+/** "square" crops (profile photos); "original" keeps the photo's own ratio. */
+export type CropAspect = "square" | "original";
+
 type ImageCropEditorProps = {
   source: File;
+  aspect?: CropAspect;
   eyebrow?: string;
   title?: string;
   onCancel: () => void;
@@ -34,7 +38,6 @@ type ImageCropEditorProps = {
 };
 
 const INITIAL_STATE: EditorState = { centerX: 0.5, centerY: 0.5, zoom: 1 };
-const CROP_ASPECT_RATIO = 1;
 const MIN_CROP_PIXELS = 72;
 
 function loadBrowserImage(url: string) {
@@ -46,18 +49,24 @@ function loadBrowserImage(url: string) {
   });
 }
 
-function initialCropSize(size: ImageSize) {
+function cropRatioFor(size: ImageSize, aspect: CropAspect) {
+  return aspect === "square" ? 1 : size.width / size.height;
+}
+
+function initialCropSize(size: ImageSize, aspect: CropAspect) {
   const imageRatio = size.width / size.height;
-  return imageRatio >= CROP_ASPECT_RATIO
-    ? { width: CROP_ASPECT_RATIO / imageRatio, height: 1 }
-    : { width: 1, height: imageRatio / CROP_ASPECT_RATIO };
+  const cropRatio = cropRatioFor(size, aspect);
+  return imageRatio >= cropRatio
+    ? { width: cropRatio / imageRatio, height: 1 }
+    : { width: 1, height: imageRatio / cropRatio };
 }
 
 function cropRectFor(
   size: ImageSize,
-  state: EditorState
+  state: EditorState,
+  aspect: CropAspect
 ): CropRect {
-  const base = initialCropSize(size);
+  const base = initialCropSize(size, aspect);
   const width = base.width / state.zoom;
   const height = base.height / state.zoom;
   const centerX = Math.min(Math.max(state.centerX, width / 2), 1 - width / 2);
@@ -70,11 +79,19 @@ function cropRectFor(
   };
 }
 
-function outputSizeFor(size: ImageSize, crop: CropRect) {
+function outputSizeFor(size: ImageSize, crop: CropRect, aspect: CropAspect) {
   const sourceWidth = Math.max(1, Math.round(size.width * crop.width));
   const sourceHeight = Math.max(1, Math.round(size.height * crop.height));
-  const side = Math.min(sourceWidth, sourceHeight, MAX_IMAGE_DIMENSION);
-  return { width: side, height: side };
+  if (aspect === "square") {
+    const side = Math.min(sourceWidth, sourceHeight, MAX_IMAGE_DIMENSION);
+    return { width: side, height: side };
+  }
+  // Fit inside MAX_IMAGE_DIMENSION² without enlarging, keeping the ratio.
+  const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(sourceWidth, sourceHeight));
+  return {
+    width: Math.max(1, Math.round(sourceWidth * scale)),
+    height: Math.max(1, Math.round(sourceHeight * scale))
+  };
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
@@ -84,7 +101,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) 
 }
 
 async function compressCanvas(canvas: HTMLCanvasElement) {
-  const qualities = [0.84, 0.76, 0.66, 0.54, 0.42, 0.3];
+  const qualities = [0.78, 0.68, 0.58, 0.48, 0.38, 0.3];
   for (const quality of qualities) {
     const blob = await canvasToBlob(canvas, "image/webp", quality);
     if (blob && blob.size <= MAX_IMAGE_OUTPUT_BYTES) {
@@ -105,10 +122,11 @@ async function renderCrop(
   sourceName: string,
   size: ImageSize,
   crop: CropRect,
-  rotation = 0
+  rotation = 0,
+  aspect: CropAspect = "original"
 ): Promise<ProcessedClientImage> {
   const image = await loadBrowserImage(sourceUrl);
-  const output = outputSizeFor(size, crop);
+  const output = outputSizeFor(size, crop, aspect);
   const canvas = document.createElement("canvas");
   canvas.width = output.width;
   canvas.height = output.height;
@@ -118,10 +136,11 @@ async function renderCrop(
   context.fillRect(0, 0, output.width, output.height);
   const sourceWidth = crop.width * size.width;
   const sourceHeight = crop.height * size.height;
-  const sourceSide = Math.min(sourceWidth, sourceHeight);
-  const sourceX = crop.x * size.width + (sourceWidth - sourceSide) / 2;
-  const sourceY = crop.y * size.height + (sourceHeight - sourceSide) / 2;
-  const scale = output.width / sourceSide;
+  const drawWidth = aspect === "square" ? Math.min(sourceWidth, sourceHeight) : sourceWidth;
+  const drawHeight = aspect === "square" ? drawWidth : sourceHeight;
+  const sourceX = crop.x * size.width + (sourceWidth - drawWidth) / 2;
+  const sourceY = crop.y * size.height + (sourceHeight - drawHeight) / 2;
+  const scale = output.width / drawWidth;
   context.setTransform(scale, 0, 0, scale, -sourceX * scale, -sourceY * scale);
   if (rotation === 90) {
     context.translate(image.naturalHeight, 0);
@@ -146,7 +165,8 @@ async function renderCrop(
 }
 
 export async function createDefaultCroppedImage(
-  source: File
+  source: File,
+  aspect: CropAspect = "original"
 ) {
   const sourceUrl = URL.createObjectURL(source);
   try {
@@ -156,7 +176,9 @@ export async function createDefaultCroppedImage(
       sourceUrl,
       source.name,
       size,
-      cropRectFor(size, INITIAL_STATE)
+      cropRectFor(size, INITIAL_STATE, aspect),
+      0,
+      aspect
     );
   } finally {
     URL.revokeObjectURL(sourceUrl);
@@ -165,6 +187,7 @@ export async function createDefaultCroppedImage(
 
 export function ImageCropEditor({
   source,
+  aspect = "original",
   eyebrow,
   title,
   onCancel,
@@ -207,7 +230,7 @@ export function ImageCropEditor({
         }
       })
       .catch(() => {
-        if (!cancelled) setError(t("No se pudo abrir esta imagen.", "This image could not be opened."));
+        if (!cancelled) setError(t("No se pudo abrir esta imagen.", "Couldn't open this image."));
       });
     return () => {
       cancelled = true;
@@ -228,7 +251,8 @@ export function ImageCropEditor({
       ? size
       : { width: size.height, height: size.width }
     : null;
-  const crop = rotatedSize ? cropRectFor(rotatedSize, state) : null;
+  const crop = rotatedSize ? cropRectFor(rotatedSize, state, aspect) : null;
+  const cropRatio = rotatedSize ? cropRatioFor(rotatedSize, aspect) : 1;
   const imageRatio = rotatedSize ? rotatedSize.width / rotatedSize.height : 1;
   const stageStyle = {
     "--source-ratio": String(imageRatio),
@@ -266,7 +290,7 @@ export function ImageCropEditor({
     const requestedPixels =
       initialPixels +
       (deltaX * horizontalDirection + deltaY * verticalDirection) / 2;
-    const base = rotatedSize ? initialCropSize(rotatedSize) : { width: 1, height: 1 };
+    const base = rotatedSize ? initialCropSize(rotatedSize, aspect) : { width: 1, height: 1 };
     const basePixels = base.width * bounds.width;
     const oppositeX = corner.endsWith("e")
       ? drag.crop.x
@@ -284,10 +308,10 @@ export function ImageCropEditor({
       Math.max(requestedPixels, MIN_CROP_PIXELS),
       basePixels,
       horizontalRoom,
-      verticalRoom
+      verticalRoom * cropRatio
     );
     const width = nextPixels / bounds.width;
-    const height = nextPixels / bounds.height;
+    const height = nextPixels / cropRatio / bounds.height;
     const x = corner.endsWith("e") ? oppositeX : oppositeX - width;
     const y = corner.startsWith("s") ? oppositeY : oppositeY - height;
     setState({
@@ -319,7 +343,7 @@ export function ImageCropEditor({
         {sourceUrl && rotatedSize && crop ? (
           <>
             <p className="image-editor-help">
-              {t("Arrastra el centro para mover el recorte. Tira de cualquier esquina para cambiar su tamaño.", "Drag the centre to move the crop. Pull any corner to resize it.")}
+              {t("Arrastra para mover. Tira de una esquina para redimensionar.", "Drag to move. Pull a corner to resize.")}
             </p>
             <div ref={stageRef} className="image-editor-stage" style={stageStyle}>
               {/* Local blob URLs must not go through next/image. */}
@@ -384,7 +408,7 @@ export function ImageCropEditor({
               </div>
             </div>
             <div className="image-editor-meta">
-              <span><Crop size={15} /> {t("Encuadre cuadrado", "Square crop")}</span>
+              <span><Crop size={15} /> {aspect === "square" ? t("Encuadre cuadrado", "Square crop") : t("Proporción original", "Original ratio")}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -418,11 +442,11 @@ export function ImageCropEditor({
               setError(null);
               try {
                 onConfirm(
-                  await renderCrop(sourceUrl, source.name, rotatedSize, crop, rotation)
+                  await renderCrop(sourceUrl, source.name, rotatedSize, crop, rotation, aspect)
                 );
               } catch (caught) {
                 void caught;
-                setError(t("No se pudo guardar el recorte.", "The crop could not be saved."));
+                setError(t("No se pudo guardar el recorte.", "Couldn't save the crop."));
                 setPending(false);
               }
             }}

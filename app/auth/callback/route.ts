@@ -51,7 +51,7 @@ export async function GET(request: Request) {
   const loginUrl = new URL("/login", url.origin);
   loginUrl.searchParams.set(
     "error",
-    localize(requestedLocale, "No se pudo confirmar el acceso.", "Sign-in could not be confirmed.")
+    localize(requestedLocale, "No se pudo confirmar el acceso.", "Couldn't confirm sign-in.")
   );
   return NextResponse.redirect(loginUrl);
 }

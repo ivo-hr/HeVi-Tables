@@ -7,7 +7,7 @@ export default function Loading() {
   return (
     <div className="page-loading" role="status">
       <span />
-      <p>{t("Cargando datos…", "Loading data…")}</p>
+      <p>{t("Cargando…", "Loading…")}</p>
     </div>
   );
 }

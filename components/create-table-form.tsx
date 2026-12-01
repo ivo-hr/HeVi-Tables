@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { ArrowRight, CircleHelp, LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { createTableAction } from "@/app/actions/tables";
 import { useLanguage } from "@/components/language-provider";
@@ -42,10 +43,11 @@ const numberOrderOptions = [
 export function CreateTableForm({ groupId }: { groupId: string }) {
   const { t } = useLanguage();
   const localizedSystemDescriptions: Record<PointSystem, string> = {
-    WtA: t("Una única fila gana todos los puntos.", "A single entry wins all the points."),
-    Pod: t("El primero recibe el máximo; cada posición resta 2.", "First place gets the maximum; each position subtracts 2."),
-    EC: t("Asigna manualmente los puntos de cada fila.", "Assign points to each entry manually.")
+    WtA: t("Una fila se lo lleva todo.", "One entry takes it all."),
+    Pod: t("El primero se lleva el máximo; cada puesto, 2 menos.", "First gets the max; each place after drops 2."),
+    EC: t("Tú repartes los puntos a mano.", "You hand out the points.")
   };
+  const router = useRouter();
   const coverRef = useRef<TableCoverEditorHandle>(null);
   const [system, setSystem] = useState<PointSystem>("WtA");
   const [infoFormat, setInfoFormat] = useState<EntryInfoFormat>("text");
@@ -63,15 +65,20 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           try {
             const cover = await coverRef.current?.exportCover();
             if (!cover) {
-              setState({ ok: false, message: t("Dibuja o elige una foto de portada.", "Draw or choose a cover photo.") });
+              setState({ ok: false, message: t("Falta la portada. Dibuja algo o sube una foto.", "No cover yet. Draw something or upload a photo.") });
               return;
             }
             const formData = new FormData(form);
             formData.set("design", cover);
             const result = await createTableAction(formData);
+            if (result.redirectTo) {
+              // Stay in the pending state until the new page takes over.
+              router.push(result.redirectTo);
+              return;
+            }
             setState(result);
           } catch {
-            setState({ ok: false, message: t("No se pudo crear la tabla.", "The table could not be created.") });
+            setState({ ok: false, message: t("No se pudo crear la tabla.", "Couldn't create the table.") });
           }
         });
       }}
@@ -82,7 +89,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <span className="step-number">01</span>
           <div>
             <h2>{t("Dale una portada", "Give it a cover")}</h2>
-            <p>{t("Dibújala o sube una foto. Nosotros nos ocupamos de prepararla.", "Draw one or upload a photo. We will prepare it.")}</p>
+            <p>{t("Dibújala o sube una foto. Nadie espera arte.", "Draw one or upload a photo. Nobody expects art.")}</p>
           </div>
         </div>
         <TableCoverEditor ref={coverRef} required />
@@ -93,7 +100,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <span className="step-number">02</span>
           <div>
             <h2>{t("Define las reglas", "Set the rules")}</h2>
-            <p>{t("Podrás añadir participantes en la siguiente pantalla.", "You can add participants on the next screen.")}</p>
+            <p>{t("Lo justo para discutir después.", "Just enough to argue about later.")}</p>
           </div>
         </div>
         <label className="field">
@@ -117,10 +124,10 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <textarea
             name="description"
             maxLength={280}
-            placeholder={t("Qué se decide, qué cuenta y por qué acabaréis discutiendo.", "What is being decided, what counts and why everyone will end up arguing.")}
+            placeholder={t("Qué se juega y por qué acabaréis discutiendo.", "What's at stake and why you'll end up arguing.")}
             rows={3}
           />
-          <small className="field-help">{t("Máximo 280 caracteres.", "Maximum 280 characters.")}</small>
+          <small className="field-help">{t("280 caracteres. No es una novela.", "280 characters. Not a novel.")}</small>
         </label>
         <div className="field">
           <span>{t("Sistema de puntos", "Scoring system")}</span>
@@ -145,13 +152,13 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <SelectField
             name="infoFormat"
             value={infoFormat}
-            options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note for each entry.") : t("Una cantidad comparable por registro.", "A comparable quantity for each entry.") }))}
+            options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro. Comparable, a ser posible.", "One number per entry. Comparable, ideally.") }))}
             onValueChange={(value) => setInfoFormat(value as EntryInfoFormat)}
             ariaLabel={t("Formato de información", "Information format")}
           />
           <small className="field-help">
             <CircleHelp size={14} />
-            {t("El formato queda fijado al añadir el primer registro.", "The format is locked after the first entry is added.")}
+            {t("Con el primer registro ya no hay vuelta atrás.", "Locked once the first entry lands.")}
           </small>
         </div>
         {infoFormat === "number" ? (
@@ -195,7 +202,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <input name="scheduledCloseDate" type="date" />
           <small className="field-help">
             <CircleHelp size={14} />
-            {t("Es informativa y podrás cambiarla después.", "It is informational and can be changed later.")}
+            {t("Orientativa. Se puede cambiar.", "Just a guide. You can change it.")}
           </small>
         </label>
         {state.message ? (

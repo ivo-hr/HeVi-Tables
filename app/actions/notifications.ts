@@ -16,7 +16,7 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
     .is("read_at", null);
 
   if (error) {
-    return { ok: false, message: t("No se pudieron marcar como leídas.", "Notifications could not be marked as read.") };
+    return { ok: false, message: t("No se pudieron marcar como leídas.", "Couldn't mark them as read.") };
   }
 
   revalidatePath("/", "layout");

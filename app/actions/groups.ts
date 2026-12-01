@@ -3,7 +3,6 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/supabase/server";
@@ -21,7 +20,7 @@ const idSchema = z.uuid();
 
 function groupError(message: string, fallback: string, t: (es: string, en: string) => string) {
   if (message.includes("código de invitación")) {
-    return t("Ese código no existe o ya no está activo.", "That code does not exist or is no longer active.");
+    return t("Ese código no existe o ya caducó.", "That code is wrong or expired.");
   }
   if (message.includes("Solo el creador")) {
     return t("Solo el creador puede renovar el código.", "Only the creator can rotate the code.");
@@ -54,12 +53,12 @@ export async function createGroupAction(
   if (error || !data) {
     return {
       ok: false,
-      message: groupError(error?.message ?? "", t("No se pudo crear el grupo.", "The group could not be created."), t)
+      message: groupError(error?.message ?? "", t("No se pudo crear el grupo.", "Couldn't create the group."), t)
     };
   }
 
   revalidatePath("/");
-  redirect(`/grupos/${data}`);
+  return { ok: true, redirectTo: `/grupos/${data}` };
 }
 
 export async function updateGroupIdentityAction(
@@ -83,7 +82,7 @@ export async function updateGroupIdentityAction(
   if (error || !data) {
     return {
       ok: false,
-      message: t("No se pudieron cambiar las siglas. Solo puede hacerlo quien creó el grupo.", "The group mark could not be changed. Only the group creator can do that.")
+      message: t("Solo quien creó el grupo puede cambiar las siglas.", "Only the group creator can change the mark.")
     };
   }
 
@@ -115,12 +114,12 @@ export async function joinGroupAction(
   if (error || !data) {
     return {
       ok: false,
-      message: groupError(error?.message ?? "", t("No se pudo entrar al grupo.", "The group could not be joined."), t)
+      message: groupError(error?.message ?? "", t("No se pudo entrar al grupo.", "Couldn't join the group."), t)
     };
   }
 
   revalidatePath("/");
-  redirect(`/grupos/${data}`);
+  return { ok: true, redirectTo: `/grupos/${data}` };
 }
 
 export async function rotateInviteCodeAction(
@@ -140,7 +139,7 @@ export async function rotateInviteCodeAction(
   if (error) {
     return {
       ok: false,
-      message: groupError(error.message, t("No se pudo renovar el código.", "The code could not be rotated."), t)
+      message: groupError(error.message, t("No se pudo renovar el código.", "Couldn't rotate the code."), t)
     };
   }
 

@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
 
 import { LanguageProvider } from "@/components/language-provider";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { getAppLocale } from "@/lib/i18n-server";
 
 import "./globals.css";
+import "./aero.css";
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-nunito"
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["500", "600", "700"],
+  variable: "--font-fredoka"
+});
 
 function siteUrl() {
   try {
@@ -18,8 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getAppLocale();
   const description =
     locale === "en"
-      ? "Private predictions, final results and leaderboards with a memory."
-      : "Predicciones privadas, resultados cerrados y ránkings con memoria.";
+      ? "Predictions among friends and leaderboards that never forget."
+      : "Predicciones entre amigos y ránkings con memoria.";
   return {
     metadataBase: siteUrl(),
     title: {
@@ -59,8 +74,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4efe5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c120f" }
+    { media: "(prefers-color-scheme: light)", color: "#e8f3df" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1410" }
   ],
   colorScheme: "light dark"
 };
@@ -70,7 +85,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getAppLocale();
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth" className={`${nunito.variable} ${fredoka.variable}`}>
       <body>
         <LanguageProvider locale={locale}>
           {children}

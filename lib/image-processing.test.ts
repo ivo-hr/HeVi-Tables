@@ -29,7 +29,7 @@ describe("prepareStoredImage", () => {
     expect(result.data.byteLength).toBeLessThanOrEqual(MAX_IMAGE_OUTPUT_BYTES);
   });
 
-  it("enforces a square crop when a client bypasses the visual editor", async () => {
+  it("keeps the aspect ratio and fits inside 512×512", async () => {
     const source = await sharp({
       create: {
         width: 1400,
@@ -45,8 +45,37 @@ describe("prepareStoredImage", () => {
     const result = await prepareStoredImage(file);
 
     expect(result.width).toBe(MAX_IMAGE_DIMENSION);
-    expect(result.height).toBe(MAX_IMAGE_DIMENSION);
+    expect(result.height).toBe(MAX_IMAGE_DIMENSION / 2);
     expect(result.data.byteLength).toBeLessThanOrEqual(MAX_IMAGE_OUTPUT_BYTES);
+  });
+
+  it("does not enlarge small images", async () => {
+    const source = await sharp({
+      create: { width: 200, height: 300, channels: 3, background: { r: 1, g: 2, b: 3 } }
+    })
+      .png()
+      .toBuffer();
+    const result = await prepareStoredImage(
+      new File([source], "small.png", { type: "image/png" })
+    );
+
+    expect(result.width).toBe(200);
+    expect(result.height).toBe(300);
+  });
+
+  it("crops profile photos to a square", async () => {
+    const source = await sharp({
+      create: { width: 1400, height: 700, channels: 3, background: { r: 9, g: 9, b: 9 } }
+    })
+      .png()
+      .toBuffer();
+    const result = await prepareStoredImage(
+      new File([source], "avatar.png", { type: "image/png" }),
+      { square: true }
+    );
+
+    expect(result.width).toBe(MAX_IMAGE_DIMENSION);
+    expect(result.height).toBe(MAX_IMAGE_DIMENSION);
   });
 
   it("rejects formats outside the supported image set", async () => {

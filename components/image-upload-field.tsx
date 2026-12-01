@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Camera, ImagePlus, SlidersHorizontal, Trash2 } from "lucide-react";
 
 import {
+  type CropAspect,
   ImageCropEditor,
   type ProcessedClientImage
 } from "@/components/image-crop-editor";
@@ -20,6 +21,7 @@ type ImageUploadFieldProps = {
   editorEyebrow: string;
   editorTitle: string;
   className?: string;
+  aspect?: CropAspect;
   onFileChange: (file: File | null) => void;
 };
 
@@ -30,6 +32,7 @@ export function ImageUploadField({
   editorEyebrow,
   editorTitle,
   className = "",
+  aspect = "original",
   onFileChange
 }: ImageUploadFieldProps) {
   const { locale, t } = useLanguage();
@@ -140,6 +143,7 @@ export function ImageUploadField({
       {source && editing ? (
         <ImageCropEditor
           source={source}
+          aspect={aspect}
           eyebrow={editorEyebrow}
           title={editorTitle}
           onCancel={() => setEditing(false)}

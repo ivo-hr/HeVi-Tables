@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { LoaderCircle, Save } from "lucide-react";
+import { LoaderCircle, Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { updateProfileAction } from "@/app/actions/profile";
+import { Avatar } from "@/components/avatar";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { useLanguage } from "@/components/language-provider";
+import { Sheet } from "@/components/sheet";
 import { INITIAL_ACTION_RESULT, type Profile } from "@/lib/types";
 
-export function ProfileForm({ profile }: { profile: Profile }) {
+export function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved?: () => void }) {
   const { t } = useLanguage();
   const router = useRouter();
   const [state, setState] = useState(INITIAL_ACTION_RESULT);
@@ -26,7 +28,10 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         startTransition(async () => {
           const result = await updateProfileAction(INITIAL_ACTION_RESULT, formData);
           setState(result);
-          if (result.ok) router.refresh();
+          if (result.ok) {
+            router.refresh();
+            onSaved?.();
+          }
         });
       }}
     >
@@ -36,8 +41,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           placeholder={profile.username.slice(0, 2).toUpperCase()}
           label={t("Elegir foto", "Choose photo")}
           editorEyebrow={t("Foto de perfil", "Profile photo")}
-          editorTitle={t("Decide qué entra en tu avatar", "Choose what appears in your avatar")}
+          editorTitle={t("Elige tu mejor ángulo", "Pick your best angle")}
           className="profile-image-upload"
+          aspect="square"
           onFileChange={setAvatar}
         />
       </div>
@@ -65,5 +71,28 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </button>
       </div>
     </form>
+  );
+}
+
+/** Avatar, name and email, with an Edit button that opens the form in a sheet. */
+export function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
+  const { t } = useLanguage();
+  const [editing, setEditing] = useState(false);
+
+  return (
+    <section className="profile-summary">
+      <Avatar name={profile.username} src={profile.avatar_url} size="lg" />
+      <span>
+        <strong>{profile.username}</strong>
+        <small>{email}</small>
+      </span>
+      <button type="button" className="secondary-button compact-button" onClick={() => setEditing(true)}>
+        <Pencil size={15} />
+        {t("Editar", "Edit")}
+      </button>
+      <Sheet open={editing} onClose={() => setEditing(false)} title={t("Editar perfil", "Edit profile")}>
+        <ProfileForm profile={profile} onSaved={() => setEditing(false)} />
+      </Sheet>
+    </section>
   );
 }

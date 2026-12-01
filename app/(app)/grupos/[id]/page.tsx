@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import {
-  ChevronLeft,
-  Layers3,
-  Plus,
-  Users
-} from "lucide-react";
+import { Layers3, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Avatar } from "@/components/avatar";
 import { ConfigurationNeeded } from "@/components/configuration-needed";
+import { GroupTabs } from "@/components/group-tabs";
 import { GroupIdentitySettings } from "@/components/group-identity-settings";
 import { InviteCode } from "@/components/invite-code";
 import {
   LiveRanking,
-  PersonalRankingScore,
+  PersonalRankingChip,
   RankingProvider,
   type RankingPeriod
 } from "@/components/live-ranking";
@@ -111,15 +107,10 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
       initialPeriod={period}
       initialTableId={tableId}
       initialAnchorDate={anchorDate}
-      initialError={rankingResult.error ? t("No se pudo cargar el ránking del grupo.", "The group leaderboard could not be loaded.") : null}
+      initialError={rankingResult.error ? t("No se pudo cargar el ránking del grupo.", "Couldn't load the group leaderboard.") : null}
     >
       <div className="group-page">
-      <Link href="/" className="back-link">
-        <ChevronLeft size={17} />
-        {t("Todos mis grupos", "All my groups")}
-      </Link>
-
-      <section className="group-workspace-header">
+      <header className="group-workspace-header">
         <div className="group-identity">
           {currentMembership?.role === "owner" ? (
             <GroupIdentitySettings
@@ -137,99 +128,94 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
             </div>
           )}
           <div>
-            <span className="eyebrow">{t("Grupo privado", "Private group")}</span>
             <h1>{group.name}</h1>
             <p>
-              <Users size={16} />
-              {memberships.length} {memberships.length === 1 ? t("miembro", "member") : t("miembros", "members")}
+              <Users size={15} />
+              {memberships.length}
               <span aria-hidden="true">·</span>
-              <Layers3 size={16} />
-              {tables.length} {tables.length === 1 ? t("tabla", "table") : t("tablas", "tables")}
+              <Layers3 size={15} />
+              {tables.length}
             </p>
           </div>
         </div>
-        <nav className="group-section-nav" aria-label={t("Secciones del grupo", "Group sections")}>
-          <a href="#ranking">{t("Ránking", "Leaderboard")}</a>
-          <a href="#tablas">{t("Tablas", "Tables")}</a>
-          <a href="#miembros">{t("Miembros", "Members")}</a>
-        </nav>
-      </section>
+        <PersonalRankingChip userId={user.id} />
+      </header>
 
-      <section className="group-overview-grid">
-        <PersonalRankingScore userId={user.id} />
-        <InviteCode
-          code={group.invite_code}
-          groupId={group.id}
-          canRotate={currentMembership?.role === "owner"}
-        />
-      </section>
-
-      <section className="group-members-strip" id="miembros">
-        <div>
-          <span className="eyebrow">{t("Acceso al grupo", "Group access")}</span>
-          <h2>{t("Miembros", "Members")}</h2>
-        </div>
-        <div className="group-member-list">
-          {profiles.map((profile) => {
-            const role = memberships.find(
-              (membership) => membership.user_id === profile.id
-            )?.role;
-            return (
-              <div className="group-member" key={profile.id}>
-                <Avatar name={profile.username} src={profile.avatar_url} />
-                <span>
-                  <strong>{profile.username}</strong>
-                  <small>{role === "owner" ? t("Creador", "Creator") : t("Miembro", "Member")}</small>
-                </span>
+      <GroupTabs
+        panels={{
+          tablas: (
+            <section className="tables-section group-tables-section">
+              <div className="section-title-row">
+                <h2>{tables.length ? t("Tablas", "Tables") : t("Ni una tabla", "Not a single table")}</h2>
+                <Link href={`/grupos/${group.id}/tablas/nueva`} className="primary-button compact-button">
+                  <Plus size={17} />
+                  {t("Tabla", "Table")}
+                </Link>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <LiveRanking
-        tables={tables.map((table) => ({
-          id: table.id,
-          name: table.name,
-          createdAt: table.created_at,
-          closedAt: table.closed_date
-        }))}
-      />
-
-      <section className="tables-section group-tables-section" id="tablas">
-        <div className="section-title-row">
-          <div>
-            <span className="eyebrow">{t("Actividad del grupo", "Group activity")}</span>
-            <h2>{t("Tablas", "Tables")}</h2>
-          </div>
-          <Link href={`/grupos/${group.id}/tablas/nueva`} className="primary-button compact-button">
-            <Plus size={17} />
-            {t("Nueva tabla", "New table")}
-          </Link>
-        </div>
-        {tablesResult.error ? (
-          <p className="form-message error">{t("No se pudieron cargar las tablas.", "Tables could not be loaded.")}</p>
-        ) : tables.length ? (
-          <TableExplorer
-            groupId={group.id}
-            tables={tables}
-            creators={profiles.map((profile) => ({
-              id: profile.id,
-              username: profile.username
-            }))}
-          />
-        ) : (
-          <Link href={`/grupos/${group.id}/tablas/nueva`} className="first-table-card">
-            <span>
-              <Plus size={24} />
-            </span>
-            <div>
-              <strong>{t("Crea la primera tabla del grupo", "Create the group's first table")}</strong>
-              <p>{t("Define las reglas, dibuja la portada y deja constancia.", "Set the rules, draw the cover and put it on record.")}</p>
+              {tablesResult.error ? (
+                <p className="form-message error">{t("Las tablas no han cargado.", "Tables didn't load.")}</p>
+              ) : tables.length ? (
+                <TableExplorer
+                  groupId={group.id}
+                  tables={tables}
+                  creators={profiles.map((profile) => ({
+                    id: profile.id,
+                    username: profile.username
+                  }))}
+                />
+              ) : (
+                <Link href={`/grupos/${group.id}/tablas/nueva`} className="first-table-card">
+                  <span>
+                    <Plus size={24} />
+                  </span>
+                  <div>
+                    <strong>{t("Crea la primera", "Make the first one")}</strong>
+                    <p>{t("Alguien tiene que empezar a llevar la cuenta.", "Someone has to start keeping score.")}</p>
+                  </div>
+                </Link>
+              )}
+            </section>
+          ),
+          ranking: (
+            <LiveRanking
+              tables={tables.map((table) => ({
+                id: table.id,
+                name: table.name,
+                createdAt: table.created_at,
+                closedAt: table.closed_date
+              }))}
+            />
+          ),
+          info: (
+            <div className="group-info-panel">
+              <InviteCode
+                code={group.invite_code}
+                groupId={group.id}
+                canRotate={currentMembership?.role === "owner"}
+              />
+              <section className="group-members-strip" id="miembros">
+                <h2>{t("Miembros", "Members")} <span className="inline-count">{memberships.length}</span></h2>
+                <div className="group-member-list">
+                  {profiles.map((profile) => {
+                    const role = memberships.find(
+                      (membership) => membership.user_id === profile.id
+                    )?.role;
+                    return (
+                      <div className="group-member" key={profile.id}>
+                        <Avatar name={profile.username} src={profile.avatar_url} />
+                        <span>
+                          <strong>{profile.username}</strong>
+                          <small>{role === "owner" ? t("Creador", "Creator") : t("Miembro", "Member")}</small>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             </div>
-          </Link>
-        )}
-      </section>
+          )
+        }}
+      />
       </div>
     </RankingProvider>
   );
