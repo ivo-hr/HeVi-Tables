@@ -1,0 +1,18 @@
+# HeVi Tables on Netlify.
+#
+# Next.js runs through Netlify's OpenNext adapter (@netlify/plugin-nextjs),
+# which Netlify enables automatically for Next.js sites. Pages, Server Actions,
+# the auth callback and /api/health become Netlify Functions; static assets go
+# to the CDN. Security and service-worker headers live in next.config.ts, so
+# they are not repeated here.
+#
+# Deploy from this computer (see docs/CLOUD_SETUP.md):
+#   npm run deploy
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

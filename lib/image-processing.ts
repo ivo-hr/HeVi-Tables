@@ -20,7 +20,7 @@ export async function prepareStoredImage(file: File): Promise<StoredImage> {
     throw new Error("La imagen debe ser JPG, PNG o WebP.");
   }
   if (file.size > MAX_IMAGE_SOURCE_BYTES) {
-    throw new Error("La imagen original no puede superar 10 MB.");
+    throw new Error("La imagen original no puede superar 4 MB.");
   }
 
   const input = Buffer.from(await file.arrayBuffer());

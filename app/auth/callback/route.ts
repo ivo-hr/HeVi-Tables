@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { isAppLocale, LOCALE_COOKIE, localize } from "@/lib/i18n";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
-
-function safeNextPath(value: string | null) {
-  return value?.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

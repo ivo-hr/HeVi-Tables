@@ -5,12 +5,16 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { getServerTranslator } from "@/lib/i18n-server";
+import { isAllowedPushEndpoint } from "@/lib/push-endpoints";
 import { stableVariant, SUCCESS_COPY, SUCCESS_COPY_EN } from "@/lib/presentation";
 import { requireUser } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 
 const subscriptionSchema = z.object({
-  endpoint: z.url().max(2048),
+  endpoint: z
+    .url()
+    .max(2048)
+    .refine(isAllowedPushEndpoint, "Unsupported push service"),
   p256dh: z.string().min(1).max(512),
   auth: z.string().min(1).max(256),
   userAgent: z.string().max(500)

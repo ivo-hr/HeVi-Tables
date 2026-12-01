@@ -12,13 +12,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { syncLanguagePreferenceAction } from "@/app/actions/preferences";
 import { useLanguage } from "@/components/language-provider";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup";
-
-function safeNextPath(value: string | null) {
-  return value?.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
 
 export function AuthForm() {
   const { locale, t } = useLanguage();

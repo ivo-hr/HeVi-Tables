@@ -17,6 +17,43 @@ type WebhookPayload = {
   record: NotificationRecord;
 };
 
+// Keep in sync with lib/push-endpoints.ts.
+const PUSH_SERVICE_HOST_SUFFIXES = [
+  "fcm.googleapis.com",
+  "push.services.mozilla.com",
+  "notify.windows.com",
+  "push.apple.com"
+];
+
+function isAllowedPushEndpoint(endpoint: string) {
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) {
+      return false;
+    }
+    const host = url.hostname.toLowerCase();
+    return PUSH_SERVICE_HOST_SUFFIXES.some(
+      (suffix) => host === suffix || host.endsWith(`.${suffix}`)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function secretsMatch(supplied: string | null, expected: string) {
+  if (supplied === null) return false;
+  const encoder = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(supplied)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected))
+  ]);
+  const left = new Uint8Array(a);
+  const right = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  return diff === 0;
+}
+
 function notificationUrl(record: NotificationRecord) {
   if (record.group_id && record.table_id) {
     return `/grupos/${record.group_id}/tablas/${record.table_id}`;
@@ -26,7 +63,10 @@ function notificationUrl(record: NotificationRecord) {
 
 Deno.serve(async (request) => {
   const webhookSecret = Deno.env.get("PUSH_WEBHOOK_SECRET");
-  if (!webhookSecret || request.headers.get("x-hevi-webhook-secret") !== webhookSecret) {
+  if (
+    !webhookSecret ||
+    !(await secretsMatch(request.headers.get("x-hevi-webhook-secret"), webhookSecret))
+  ) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -77,6 +117,10 @@ Deno.serve(async (request) => {
   const expiredEndpoints: string[] = [];
   const results = await Promise.allSettled(
     (subscriptions ?? []).map(async (subscription) => {
+      if (!isAllowedPushEndpoint(subscription.endpoint)) {
+        expiredEndpoints.push(subscription.endpoint);
+        return;
+      }
       try {
         await webpush.sendNotification(
           {

@@ -84,19 +84,19 @@ scoring system, and compare weekly, monthly, or all-time leaderboards.
 | File storage | Supabase Storage | Avatars, table cover drawings, and private evidence photos |
 | Validation | Zod and PostgreSQL | Fast UI feedback plus authoritative database checks |
 | Testing | Vitest | Scoring rule unit tests |
-| Deployment | Vercel | Preview deployments from `dev` and production from `main` |
+| Deployment | Netlify (OpenNext adapter) | `npm run deploy` builds in WSL/Linux and uploads with `netlify-cli`; see [`docs/CLOUD_SETUP.md`](docs/CLOUD_SETUP.md) |
 | Continuous integration | GitHub Actions | Quality checks on pushes and pull requests |
 
 ## Requirements
 
-- Node.js 20.9 or newer. Node.js 20 is the repository's pinned development
+- Node.js 22.12 or newer. Node.js 22 is the repository's pinned development
   version.
 - npm.
 - Docker Engine/Desktop or another Docker-compatible runtime for fully local
   development.
 - A hosted Supabase project only when testing against Supabase Cloud.
 
-The repository includes `.nvmrc` and `.node-version`, both set to Node.js 20.
+The repository includes `.nvmrc` and `.node-version`, both set to Node.js 22.
 Supabase CLI is installed as a pinned development dependency.
 
 ## Fully local quick start
@@ -246,7 +246,7 @@ the app has been suspended or closed.
    npm run push:keys
    ```
 
-2. Add the public key to the Next.js/Vercel environment:
+2. Add the public key to the Next.js/Netlify environment:
 
    ```dotenv
    NEXT_PUBLIC_VAPID_PUBLIC_KEY=<public-key>
@@ -314,6 +314,9 @@ notification permission.
 | `npm run test:watch` | Runs Vitest in watch mode |
 | `npm run push:keys` | Generates a VAPID public/private key pair for Web Push |
 | `npm run check` | Runs lint, type checking, tests, and the production build |
+| `npm run deploy` | Builds in WSL/Linux and deploys to Netlify production |
+| `npm run deploy:preview` | Same build, deployed to a unique preview URL |
+| `npm run netlify -- <login\|create\|link\|env\|build> …` | Netlify CLI helpers that run inside WSL (see the setup guide) |
 
 ## How the application works
 
@@ -453,7 +456,9 @@ does not cache authenticated HTML, API responses, or leaderboard data.
 | [`package-lock.json`](package-lock.json) | Reproducible, exact npm dependency tree |
 | [`tsconfig.json`](tsconfig.json) | Strict TypeScript and `@/*` path-alias configuration |
 | [`next-env.d.ts`](next-env.d.ts) | Next.js-generated TypeScript declarations |
-| [`next.config.ts`](next.config.ts) | Next.js security headers, service-worker headers, and runtime settings |
+| [`next.config.ts`](next.config.ts) | Next.js security headers (including the image Content-Security-Policy), service-worker headers, and runtime settings |
+| [`netlify.toml`](netlify.toml) | Netlify build command, publish folder and Node version |
+| [`docs/CLOUD_SETUP.md`](docs/CLOUD_SETUP.md) | Step-by-step Netlify, Supabase, Google and Web Push setup |
 | [`eslint.config.mjs`](eslint.config.mjs) | Flat ESLint 10 configuration for JavaScript and TypeScript |
 | [`vitest.config.mts`](vitest.config.mts) | Vitest test discovery, Node environment, and import alias |
 | [`proxy.ts`](proxy.ts) | Next.js request entry point that delegates session refresh and route protection |
@@ -684,15 +689,28 @@ security boundary:
   inject arbitrary styles.
 - Only a table creator can mutate that table while it is open.
 - RLS prevents edits and deletion after closing.
-- Column grants prevent clients from writing final points or closing fields.
+- Column grants prevent clients from writing final points or closing fields,
+  and from changing a table's name, scoring system or maximum points
+  directly. Settings go only through `update_table_settings`.
 - The `close_table` function verifies ownership and scoring validity while
   holding a database lock.
 - Storage writes are restricted to a folder named after the authenticated
   user's UUID. Evidence reads additionally require membership in the table's
-  group and use expiring signed URLs.
+  group and use expiring signed URLs. Evidence can be deleted by its uploader,
+  or by any member once no entry references it. Public image buckets cannot be
+  listed.
+- Entry evidence paths must point at the entry's table, and newly attached
+  files must be the caller's own uploads that no other entry uses.
+- Avatar and cover URLs must be public URLs in the owner's own storage folder.
+  A Content-Security-Policy `img-src` limits images to the site and the
+  project's Supabase origin.
+- Push subscriptions must use the HTTPS endpoint of a known browser push
+  service. The Edge Function checks this again and compares its webhook secret
+  in constant time.
 - Files are checked again in Server Actions before upload; evidence is decoded,
   resized, converted to WebP, and constrained by database count checks.
-- Redirect targets are restricted to same-origin paths.
+- Redirect targets are restricted to same-origin paths, including
+  backslash and control-character variants.
 - The service worker does not persist private application responses.
 - No service-role key reaches the Next.js application or browser. Supabase
   exposes one only inside the optional Push Edge Function.
@@ -714,22 +732,40 @@ five days with Cron-Job.org or another monitor. Send the secret in the
 
 ## Deployment
 
-1. Import the repository into Vercel.
-2. Configure all variables from `.env.example` for Preview and Production.
-3. Add Preview and Production callback URLs to Supabase Auth.
-4. Use `dev` as the Preview branch and `main` as the Production branch.
-5. Protect `main` in GitHub by requiring a pull request and the `quality` check.
-6. Configure Google OAuth separately for every callback domain if that provider
-   is enabled.
-7. Configure and deploy Web Push as described above if notifications must arrive
-   after browsers or installed webapps close.
-8. Replace every sample legal identity/contact value with accurate production
-   details and review the disclosure against the service's real hosting,
-   retention, analytics, age policy, and jurisdiction before publishing.
+HeVi Tables is hosted on **Netlify** at `https://hevi.netlify.app`. The
+step-by-step guide covers Netlify, Supabase, Google sign-in and Web Push:
+[`docs/CLOUD_SETUP.md`](docs/CLOUD_SETUP.md).
 
-Use separate Supabase projects for Preview and Production when strict data
-isolation is required.
+In short:
 
+1. Create the site once with `npm run netlify -- create hevi` after
+   `npm run netlify -- login`.
+2. Apply the migrations to the hosted Supabase project with
+   `npx supabase db push`.
+3. Set the variables from `.env.example` on the Netlify site with
+   `npm run netlify -- env set NAME value`. `NEXT_PUBLIC_*` values are inlined
+   at build time.
+4. In Supabase Auth, set the Site URL to the Netlify address and allow
+   `https://hevi.netlify.app/auth/callback`,
+   `https://*--hevi.netlify.app/auth/callback` (previews) and
+   `http://localhost:3000/auth/callback`.
+5. Deploy with `npm run deploy`, or `npm run deploy:preview` for a preview.
+
+Netlify's Next.js adapter cannot bundle this app on Windows, and `sharp` must
+ship its Linux binary. On Windows, the deploy scripts
+([`scripts/netlify.mjs`](scripts/netlify.mjs) and
+[`scripts/netlify-wsl.sh`](scripts/netlify-wsl.sh)) therefore copy the
+checkout into WSL Ubuntu and build there. On Linux and macOS they run
+directly.
+
+Netlify limits function requests to about 6 MB and runs them for about
+10 seconds by default. The app keeps uploads well below the size limit: the
+browser crops photos to ≤1 MiB WebP, the server accepts at most 4 MiB per
+original image, and Server Actions accept 5 MB.
+
+Replace every sample legal identity/contact value with accurate production
+details, and review the disclosure against the service's real hosting,
+retention, analytics, age policy and jurisdiction before publishing.
 
 
 ---

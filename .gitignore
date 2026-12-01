@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 .supabase/
 supabase/.branches
 supabase/.temp
+
+# Netlify local state (site link); see docs/CLOUD_SETUP.md
+.netlify/
