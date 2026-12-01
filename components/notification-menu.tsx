@@ -16,7 +16,6 @@ import Link from "next/link";
 
 import { markNotificationsReadAction } from "@/app/actions/notifications";
 import { useLanguage } from "@/components/language-provider";
-import { Sheet } from "@/components/sheet";
 import {
   notificationHref,
   showDeviceNotification
@@ -41,8 +40,6 @@ type NotificationsValue = {
   notifications: Notification[];
   unread: number;
   markRead: () => void;
-  sheetOpen: boolean;
-  setSheetOpen: (open: boolean) => void;
 };
 
 const NotificationsContext = createContext<NotificationsValue | null>(null);
@@ -53,7 +50,7 @@ export function useNotifications() {
   return value;
 }
 
-/** One realtime subscription shared by the desktop bell and the mobile tab. */
+/** One realtime subscription for the bell, on every screen size. */
 export function NotificationsProvider({
   userId,
   initialNotifications,
@@ -63,9 +60,7 @@ export function NotificationsProvider({
   initialNotifications: Notification[];
   children: ReactNode;
 }) {
-  const { t } = useLanguage();
   const [notifications, setNotifications] = useState(initialNotifications);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [, startTransition] = useTransition();
   const unread = useMemo(
     () => notifications.filter((notification) => !notification.read_at).length,
@@ -117,17 +112,12 @@ export function NotificationsProvider({
   }, [notifications]);
 
   const value = useMemo(
-    () => ({ userId, notifications, unread, markRead, sheetOpen, setSheetOpen }),
-    [userId, notifications, unread, markRead, sheetOpen]
+    () => ({ userId, notifications, unread, markRead }),
+    [userId, notifications, unread, markRead]
   );
 
   return (
-    <NotificationsContext.Provider value={value}>
-      {children}
-      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t("Avisos", "Notifications")}>
-        <NotificationList onNavigate={() => setSheetOpen(false)} />
-      </Sheet>
-    </NotificationsContext.Provider>
+    <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
   );
 }
 
@@ -181,7 +171,7 @@ function NotificationList({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** Desktop bell with a dropdown panel. */
+/** Bell with a dropdown panel (docked under the top bar on phones). */
 export function NotificationMenu() {
   const { t } = useLanguage();
   const { unread, markRead } = useNotifications();

@@ -1,25 +1,94 @@
 "use client";
 
-import { ChevronDown, Globe, LogOut, Palette, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Globe, Layers3, LockKeyhole, LogOut, Palette, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { signOutAction } from "@/app/actions/auth";
 import { syncLanguagePreferenceAction } from "@/app/actions/preferences";
 import { Avatar } from "@/components/avatar";
 import { MobileNavigation } from "@/components/mobile-navigation";
+import { SwipeNavigation } from "@/components/swipe-navigation";
 import { NotificationMenu, NotificationsProvider } from "@/components/notification-menu";
 import { useLanguage } from "@/components/language-provider";
 import { ThemeController } from "@/components/theme-controller";
+import { stableToneClass } from "@/lib/presentation";
+import type { NavGroup } from "@/lib/nav-groups";
 import type { Notification, Profile } from "@/lib/types";
 
 type AppShellProps = {
   profile: Profile;
   userId: string;
   notifications: Notification[];
+  navGroups: NavGroup[];
   children: React.ReactNode;
 };
+
+/**
+ * Desktop "Grupos" pill. Hover (or keyboard focus) shows the 7 most recently
+ * active groups; hovering a group shows its 7 newest tables. Clicking the
+ * pill opens all groups, clicking a group opens its tables.
+ */
+function GroupsMenu({ groups }: { groups: NavGroup[] }) {
+  const { t } = useLanguage();
+  const pathname = usePathname();
+  const active = pathname === "/" || pathname.startsWith("/grupos");
+  // After a click the menu stays shut until the pointer leaves it, so it
+  // doesn't hang open over the page that just loaded.
+  const [suppressed, setSuppressed] = useState(false);
+  const close = () => setSuppressed(true);
+
+  return (
+    <div
+      className={suppressed ? "groups-menu suppressed" : "groups-menu"}
+      onMouseLeave={() => setSuppressed(false)}
+    >
+      <Link href="/" className={active ? "nav-link groups-trigger active" : "nav-link groups-trigger"} onClick={close} aria-haspopup="menu">
+        <UsersRound size={17} />
+        {t("Grupos", "Groups")}
+        <ChevronDown size={15} className="groups-chevron" />
+      </Link>
+      <div className="groups-panel" role="menu">
+        {groups.map((group) => (
+          <div className="groups-item" key={group.id}>
+            <Link href={`/grupos/${group.id}#tablas`} role="menuitem" onClick={close}>
+              <span className={`groups-mark ${stableToneClass(`group:${group.id}`)}`} aria-hidden="true">
+                {group.mark}
+              </span>
+              <span className="groups-name">{group.name}</span>
+              <ChevronRight size={15} className="groups-arrow" />
+            </Link>
+            <div className="tables-flyout" role="menu">
+              {group.tables.length ? (
+                group.tables.map((table) => (
+                  <Link
+                    key={table.id}
+                    href={`/grupos/${group.id}/tablas/${table.id}`}
+                    role="menuitem"
+                    onClick={close}
+                  >
+                    <span className="groups-name">{table.name}</span>
+                    {table.closed ? <LockKeyhole size={13} aria-label={t("Cerrada", "Closed")} /> : null}
+                  </Link>
+                ))
+              ) : (
+                <span className="menu-empty">{t("Sin tablas todavía", "No tables yet")}</span>
+              )}
+              <Link href={`/grupos/${group.id}#tablas`} role="menuitem" className="menu-all" onClick={close}>
+                {t("Todas las tablas", "All tables")}
+              </Link>
+            </div>
+          </div>
+        ))}
+        {groups.length ? null : <span className="menu-empty">{t("Sin grupos todavía", "No groups yet")}</span>}
+        <Link href="/" role="menuitem" className="menu-all" onClick={close}>
+          {t("Todos los grupos", "All groups")}
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function AccountMenu({ profile }: { profile: Profile }) {
   const { t } = useLanguage();
@@ -80,9 +149,10 @@ function AccountMenu({ profile }: { profile: Profile }) {
   );
 }
 
-export function AppShell({ profile, userId, notifications, children }: AppShellProps) {
+export function AppShell({ profile, userId, notifications, navGroups, children }: AppShellProps) {
   const { locale, t } = useLanguage();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (profile.locale === locale) return;
@@ -100,13 +170,23 @@ export function AppShell({ profile, userId, notifications, children }: AppShellP
             </span>
             <strong>Tablazo</strong>
           </Link>
-          <nav className="desktop-nav" aria-label={t("Navegación principal", "Main navigation")}>
+          <div className="topbar-tools">
+            <nav className="desktop-nav" aria-label={t("Navegación principal", "Main navigation")}>
+              <GroupsMenu groups={navGroups} />
+              <Link href="/abiertas" className={pathname === "/abiertas" ? "nav-link active" : "nav-link"}>
+                <Layers3 size={17} />
+                {t("Abiertas", "Open tables")}
+              </Link>
+            </nav>
             <NotificationMenu />
-            <AccountMenu profile={profile} />
-          </nav>
+            <div className="desktop-nav">
+              <AccountMenu profile={profile} />
+            </div>
+          </div>
         </header>
         <main className="page-shell">{children}</main>
         <MobileNavigation />
+        <SwipeNavigation />
       </div>
     </NotificationsProvider>
   );

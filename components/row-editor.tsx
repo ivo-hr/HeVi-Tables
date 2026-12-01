@@ -20,7 +20,7 @@ import {
   Users,
   X
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
   addRowAction,
@@ -673,6 +673,17 @@ export function RowEditor({
 }: RowEditorProps) {
   const { t } = useLanguage();
   const [adding, setAdding] = useState(false);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // "/…/tablas/<id>?nuevo=1" (the + on the open-tables screen) opens the
+  // new-entry sheet straight away, then drops the flag from the URL.
+  useEffect(() => {
+    if (searchParams.get("nuevo") !== "1") return;
+    if (editable) setAdding(true);
+    router.replace(pathname, { scroll: false });
+  }, [editable, pathname, router, searchParams]);
   const orderedRows =
     table.info_format === "number" && table.point_system !== "EC"
       ? sortByNumericValue(rows, table.number_sort_order ?? "desc")

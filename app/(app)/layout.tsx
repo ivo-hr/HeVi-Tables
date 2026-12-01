@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { getServerTranslator } from "@/lib/i18n-server";
+import { buildNavGroups } from "@/lib/nav-groups";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { requireUser } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -13,15 +14,23 @@ export default async function ProtectedLayout({
   }
 
   const { supabase, user } = await requireUser();
-  const [profileResult, notificationsResult] = await Promise.all([
+  // RLS limits groups and tables to the ones this user belongs to.
+  const [profileResult, notificationsResult, groupsResult, tablesResult] = await Promise.all([
     supabase.from("perfiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("notificaciones")
       .select("*")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(30)
+      .limit(30),
+    supabase.from("grupos").select("id, name, mark, created_at"),
+    supabase
+      .from("tablas")
+      .select("id, name, group_id, closed, created_at")
+      .order("created_at", { ascending: false })
+      .limit(300)
   ]);
+  const navGroups = buildNavGroups(groupsResult.data ?? [], tablesResult.data ?? []);
   const data = profileResult.data;
 
   const fallbackName =
@@ -47,6 +56,7 @@ export default async function ProtectedLayout({
       profile={profile}
       userId={user.id}
       notifications={notificationsResult.data ?? []}
+      navGroups={navGroups}
     >
       {children}
     </AppShell>
