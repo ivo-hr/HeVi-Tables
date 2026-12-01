@@ -1,22 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, ChevronLeft, Info, Layers3, Trophy, UserRound, UsersRound } from "lucide-react";
+import { ChevronLeft, Info, Layers3, Trophy, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useLanguage } from "@/components/language-provider";
-import { useNotifications } from "@/components/notification-menu";
 import { groupTabFromHash, selectGroupTab, type GroupTab } from "@/lib/group-tabs";
 
 /**
- * Context-aware bottom bar. Outside a group: Groups · Notifications · Profile.
+ * Context-aware bottom bar. Outside a group: Groups · Open tables · Profile.
  * Inside a group: back · Tables · Leaderboard · Group, as real tabs.
  */
 export function MobileNavigation() {
   const { t } = useLanguage();
   const pathname = usePathname();
-  const { unread, markRead, setSheetOpen } = useNotifications();
   const [tab, setTab] = useState<GroupTab>("tablas");
   const groupMatch = pathname.match(/^\/grupos\/([0-9a-f-]+)/i);
   const groupPath = groupMatch ? `/grupos/${groupMatch[1]}` : null;
@@ -72,19 +70,14 @@ export function MobileNavigation() {
         <UsersRound size={20} />
         <span>{t("Grupos", "Groups")}</span>
       </Link>
-      <button
-        type="button"
-        onClick={() => {
-          setSheetOpen(true);
-          markRead();
-        }}
+      <Link
+        href="/abiertas"
+        className={pathname === "/abiertas" ? "active" : undefined}
+        aria-current={pathname === "/abiertas" ? "page" : undefined}
       >
-        <span className="mobile-nav-icon">
-          <Bell size={20} />
-          {unread ? <i>{unread > 9 ? "9+" : unread}</i> : null}
-        </span>
-        <span>{t("Avisos", "Alerts")}</span>
-      </button>
+        <Layers3 size={20} />
+        <span>{t("Abiertas", "Open")}</span>
+      </Link>
       <Link href="/perfil" className={pathname.startsWith("/perfil") ? "active" : undefined} aria-current={pathname.startsWith("/perfil") ? "page" : undefined}>
         <UserRound size={20} />
         <span>{t("Perfil", "Profile")}</span>

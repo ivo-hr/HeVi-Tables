@@ -1810,6 +1810,331 @@ html[data-theme="dark"] .status.closed {
   -webkit-line-clamp: 2;
 }
 
+/* ── Top bar tools, open tables, swipes ─────────────────────────── */
+.topbar-tools {
+  gap: 0.5rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 800;
+  transition: background-color 160ms ease;
+}
+
+.nav-link:hover {
+  background: rgba(var(--surface-rgb), 0.9);
+}
+
+.nav-link.active {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent-ink);
+}
+
+.notification-list {
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.open-tables-page {
+  display: grid;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.open-table-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.open-table {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow), var(--puff);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  animation: pop-in 300ms ease-out both;
+}
+
+.open-table-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--ink);
+}
+
+.open-table-art {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--tone-solid);
+  color: var(--tone-on);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.open-table-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.open-table-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.open-table-copy strong {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-table-copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-table-due {
+  font-weight: 700;
+}
+
+.open-table-due.urgent {
+  color: var(--danger-text);
+}
+
+.open-table-add {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--accent-on);
+}
+
+.open-table-add:hover {
+  background: var(--accent-solid);
+  color: var(--accent-on);
+  filter: brightness(1.06);
+}
+
+.empty-groups .compact-button {
+  margin-top: 1rem;
+}
+
+@keyframes swipe-from-right {
+  from { opacity: 0.4; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes swipe-from-left {
+  from { opacity: 0.4; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-swipe="next"] .page-shell {
+  animation: swipe-from-right 240ms ease-out;
+}
+
+html[data-swipe="prev"] .page-shell {
+  animation: swipe-from-left 240ms ease-out;
+}
+
+@media (max-width: 700px) {
+  .topbar-tools {
+    display: flex;
+  }
+
+  /* On phones the bell's panel docks under the top bar, full width. */
+  .notification-menu {
+    position: static;
+  }
+
+  /* The top bar's backdrop-filter makes it the containing block. */
+  .notification-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+}
+
+/* ── Desktop "Grupos" menu ──────────────────────────────────────── */
+.groups-menu {
+  position: relative;
+}
+
+.groups-chevron {
+  color: var(--muted);
+  transition: transform 180ms ease;
+}
+
+.groups-panel,
+.tables-flyout {
+  position: absolute;
+  z-index: 70;
+  display: grid;
+  min-width: 250px;
+  max-width: 320px;
+  padding: 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-solid);
+  box-shadow: 0 24px 60px -18px rgba(20, 30, 20, 0.45), var(--puff);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  /* Close a little late, so a diagonal move into a submenu doesn't drop it. */
+  transition: opacity 140ms ease 120ms, transform 140ms ease 120ms, visibility 0s linear 260ms;
+}
+
+html[data-theme="dark"] .groups-panel,
+html[data-theme="dark"] .tables-flyout {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* The pill sits on the right of the bar, so menus open leftwards. */
+.groups-panel {
+  top: calc(100% + 10px);
+  right: 0;
+}
+
+/* Invisible bridge across the gap between the pill and the panel. */
+.groups-panel::before {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  left: 0;
+  height: 12px;
+  content: "";
+}
+
+.groups-menu:not(.suppressed):hover .groups-panel,
+.groups-menu:not(.suppressed):focus-within .groups-panel,
+.groups-item:hover > .tables-flyout,
+.groups-item:focus-within > .tables-flyout {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.groups-menu:not(.suppressed):hover .groups-chevron,
+.groups-menu:not(.suppressed):focus-within .groups-chevron {
+  transform: rotate(180deg);
+}
+
+.groups-item {
+  position: relative;
+}
+
+.tables-flyout {
+  top: -6px;
+  right: calc(100% + 12px);
+  transform: translateX(4px);
+}
+
+/* Bridge between a group row and its tables. */
+.tables-flyout::before {
+  position: absolute;
+  top: 0;
+  right: -14px;
+  bottom: 0;
+  width: 14px;
+  content: "";
+}
+
+.groups-panel a,
+.menu-empty {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.7rem;
+  border-radius: 13px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.groups-panel a:hover,
+.groups-panel a:focus-visible,
+.groups-item:hover > a {
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.groups-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.groups-mark {
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--tone-solid);
+  color: var(--tone-on);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.groups-arrow,
+.tables-flyout svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.menu-empty {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.groups-panel .menu-all {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 13px 13px;
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+
 /* ── Entrance ───────────────────────────────────────────────────── */
 .groups-grid > *,
 .table-grid > * {
