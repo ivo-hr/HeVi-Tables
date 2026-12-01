@@ -3725,28 +3725,6 @@ html[data-theme="dark"] .field select {
   margin-top: 0.7rem;
 }
 
-.page-loading {
-  display: grid;
-  min-height: 55vh;
-  place-items: center;
-  align-content: center;
-  color: var(--muted);
-}
-
-.page-loading span {
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--green-soft);
-  border-top-color: var(--green);
-  border-radius: 50%;
-  animation: spin 800ms linear infinite;
-}
-
-.page-loading p {
-  margin-top: 0.8rem;
-  font-size: 0.8rem;
-}
-
 .groups-home,
 .group-page {
   display: grid;

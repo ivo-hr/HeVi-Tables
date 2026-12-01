@@ -1797,6 +1797,12 @@ html[data-theme="dark"] .status.closed {
   margin: 0;
 }
 
+.invite-feedback,
+.success-text,
+.form-message.success {
+  color: var(--accent-ink);
+}
+
 .deleted-name {
   opacity: 0.75;
   text-decoration-thickness: 1.5px;
@@ -2135,6 +2141,117 @@ html[data-theme="dark"] .tables-flyout {
   font-weight: 800;
 }
 
+/* ── Blocking loading overlay ───────────────────────────────────── */
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: rgba(var(--surface-rgb), 0.45);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  animation: busy-fade 180ms ease-out;
+}
+
+.busy-overlay:not([open]):not(.busy-overlay-static) {
+  display: none;
+}
+
+.busy-overlay::backdrop {
+  background: transparent;
+}
+
+.busy-spinner {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-solid);
+  box-shadow: var(--glass-shadow), var(--puff);
+}
+
+.busy-spinner svg {
+  width: 46px;
+  height: 46px;
+  animation: busy-rotate 1s linear infinite;
+}
+
+.busy-track,
+.busy-arc {
+  fill: none;
+  stroke-width: 5;
+}
+
+.busy-track {
+  stroke: rgba(var(--accent-rgb), 0.18);
+}
+
+.busy-arc {
+  stroke: var(--accent-solid);
+  stroke-dasharray: 90 160;
+  stroke-linecap: round;
+  animation: busy-dash 1.4s ease-in-out infinite;
+}
+
+@keyframes busy-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes busy-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes busy-dash {
+  0% { stroke-dasharray: 1 160; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 90 160; stroke-dashoffset: -30; }
+  100% { stroke-dasharray: 90 160; stroke-dashoffset: -125; }
+}
+
+@keyframes busy-pulse {
+  50% { opacity: 0.35; }
+}
+
+/* ── Inputs on phones ───────────────────────────────────────────── */
+/* iOS gives date inputs a native minimum width; they spill out of cards. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+
+.field,
+.field input,
+.field textarea,
+.field select,
+.number-input,
+.number-input input {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* ── Entrance ───────────────────────────────────────────────────── */
 .groups-grid > *,
 .table-grid > * {
@@ -2154,5 +2271,12 @@ html[data-theme="dark"] .tables-flyout {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-spinner .busy-arc {
+    stroke-dasharray: 90 160;
+    animation: busy-pulse 1.6s ease-in-out infinite !important;
   }
 }

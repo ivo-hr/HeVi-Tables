@@ -5,6 +5,7 @@ import { ArrowRight, CircleHelp, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { createTableAction } from "@/app/actions/tables";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import {
   TableCoverEditor,
@@ -54,6 +55,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
   const [numberOrder, setNumberOrder] = useState<NumberSortOrder>("desc");
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   return (
     <form

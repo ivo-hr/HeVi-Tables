@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Fredoka, Nunito } from "next/font/google";
 
+import { BusyOverlay } from "@/components/busy-overlay";
 import { LanguageProvider } from "@/components/language-provider";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { getAppLocale } from "@/lib/i18n-server";
@@ -105,6 +107,9 @@ export default async function RootLayout({
         <LanguageProvider locale={locale}>
           {children}
           <ServiceWorkerRegister />
+          <Suspense fallback={null}>
+            <BusyOverlay />
+          </Suspense>
         </LanguageProvider>
       </body>
     </html>

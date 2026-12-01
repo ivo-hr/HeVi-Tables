@@ -4,6 +4,7 @@ import { LoaderCircle, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { deleteAccountAction } from "@/app/actions/account";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import type { ActionResult } from "@/lib/types";
 
@@ -13,6 +14,7 @@ export function DeleteAccount() {
   const [typed, setTyped] = useState("");
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
   const ready = typed.trim().toUpperCase() === word;
 
   return (

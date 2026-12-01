@@ -8,6 +8,7 @@ import {
   createGroupAction,
   joinGroupAction
 } from "@/app/actions/groups";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { truncateGroupMark } from "@/lib/group-mark";
 import type { ActionResult } from "@/lib/types";
@@ -21,6 +22,7 @@ export function GroupForm({ mode }: GroupFormProps) {
   const router = useRouter();
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
   const creating = mode === "create";
   const [mark, setMark] = useState("");
   const [customMark, setCustomMark] = useState(false);
