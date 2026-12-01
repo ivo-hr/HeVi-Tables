@@ -2252,6 +2252,98 @@ input[type="date"]::-webkit-date-and-time-value {
   max-width: 100%;
 }
 
+/* ── Invites ────────────────────────────────────────────────────── */
+.invite-share-button {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.invite-code-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.invite-preview {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.invite-preview h3 {
+  margin: 0.3rem 0 0;
+  font-size: 1.5rem;
+}
+
+.invite-preview-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.invite-preview-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.invite-preview-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite-preview-members li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgba(var(--surface-rgb), 0.7);
+  font-weight: 700;
+}
+
+.invite-preview-members li svg {
+  color: var(--gold);
+}
+
+.invite-preview-members .invite-preview-more {
+  padding: 3px 10px;
+  color: var(--muted);
+}
+
+.invite-preview-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.6rem;
+}
+
+.invite-invalid {
+  max-width: 520px;
+  margin: 2rem auto 0;
+}
+
+.auth-invite-note {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
 /* ── Entrance ───────────────────────────────────────────────────── */
 .groups-grid > *,
 .table-grid > * {
