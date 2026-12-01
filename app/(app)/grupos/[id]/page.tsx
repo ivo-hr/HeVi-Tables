@@ -107,7 +107,7 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
       initialPeriod={period}
       initialTableId={tableId}
       initialAnchorDate={anchorDate}
-      initialError={rankingResult.error ? t("No se pudo cargar el ránking del grupo.", "Couldn't load the group leaderboard.") : null}
+      initialError={rankingResult.error ? t("No se pudo cargar el ranking del grupo.", "Couldn't load the group leaderboard.") : null}
     >
       <div className="group-page">
       <header className="group-workspace-header">

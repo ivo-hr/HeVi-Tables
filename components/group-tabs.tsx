@@ -24,7 +24,7 @@ export function GroupTabs({ panels }: { panels: Record<GroupTab, ReactNode> }) {
 
   const tabs: Array<{ id: GroupTab; label: string; icon: typeof Layers3 }> = [
     { id: "tablas", label: t("Tablas", "Tables"), icon: Layers3 },
-    { id: "ranking", label: t("Ránking", "Leaderboard"), icon: Trophy },
+    { id: "ranking", label: t("Ranking", "Leaderboard"), icon: Trophy },
     { id: "info", label: t("Info", "Info"), icon: Info }
   ];
 

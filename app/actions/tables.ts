@@ -199,7 +199,7 @@ async function getMemberTable(tableId: string, t: Translator) {
     .maybeSingle();
 
   if (!membership) {
-    return { error: t("Para tocar filas hay que estar en el grupo.", "You need to be in the group to edit entries.") } as const;
+    return { error: t("Para editar registros tienes que estar en el grupo.", "You need to be in the group to edit entries.") } as const;
   }
 
   return { supabase, user, table: data } as const;
@@ -474,7 +474,7 @@ export async function addRowAction(formData: FormData): Promise<ActionResult> {
     }
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudo añadir la fila.", "Couldn't add the entry."), locale === "en")
+      message: safeMessage(error.message, t("No se ha podido añadir el registro.", "Couldn't add the entry."), locale === "en")
     };
   }
 
@@ -491,7 +491,7 @@ export async function updateRowAction(
 ): Promise<ActionResult> {
   const { locale, t } = await getServerTranslator();
   const rowId = idSchema.safeParse(String(formData.get("row_id") ?? ""));
-  if (!rowId.success) return { ok: false, message: t("Fila no válida.", "Invalid entry.") };
+  if (!rowId.success) return { ok: false, message: t("Registro no válido.", "Invalid entry.") };
 
   const tableId = String(formData.get("table_id") ?? "");
   const ctx = await getMemberOpenTable(tableId, t);
@@ -504,7 +504,7 @@ export async function updateRowAction(
     .eq("table_id", ctx.table.id)
     .single();
 
-  if (!existingRow) return { ok: false, message: t("No se encontró la fila.", "Entry not found.") };
+  if (!existingRow) return { ok: false, message: t("No se ha encontrado el registro.", "Entry not found.") };
 
   const values = getRowValues(formData, ctx.table, t);
   if ("error" in values) {
@@ -538,7 +538,7 @@ export async function updateRowAction(
     }
     return {
       ok: false,
-      message: safeMessage(error.message, t("No se pudo actualizar la fila.", "Couldn't update the entry."), locale === "en")
+      message: safeMessage(error.message, t("No se ha podido actualizar el registro.", "Couldn't update the entry."), locale === "en")
     };
   }
 
@@ -562,7 +562,7 @@ export async function deleteRowAction(
 ): Promise<ActionResult> {
   const { locale, t } = await getServerTranslator();
   const rowId = idSchema.safeParse(String(formData.get("row_id") ?? ""));
-  if (!rowId.success) return { ok: false, message: t("Fila no válida.", "Invalid entry.") };
+  if (!rowId.success) return { ok: false, message: t("Registro no válido.", "Invalid entry.") };
 
   const tableId = String(formData.get("table_id") ?? "");
   const ctx = await getMemberOpenTable(tableId, t);
@@ -582,7 +582,7 @@ export async function deleteRowAction(
     .eq("table_id", ctx.table.id);
 
   if (error) {
-    return { ok: false, message: t("No se pudo eliminar la fila.", "Couldn't delete the entry.") };
+    return { ok: false, message: t("No se ha podido eliminar el registro.", "Couldn't delete the entry.") };
   }
 
   if (existingRow?.evidence_paths.length) {

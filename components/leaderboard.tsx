@@ -38,7 +38,7 @@ export function Leaderboard({ entries }: { entries: LeaderboardEntry[] }) {
 
   return (
     <div className="leaderboard-wrap">
-      <div className="ranking-insights" aria-label={t("Resumen del ránking", "Leaderboard summary")}>
+      <div className="ranking-insights" aria-label={t("Resumen del ranking", "Leaderboard summary")}>
         <span>
           <Trophy size={17} />
           <small>{t("Lidera", "Leader")}</small>

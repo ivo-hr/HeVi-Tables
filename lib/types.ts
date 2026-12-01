@@ -15,6 +15,8 @@ export type Profile = {
   locale: AppLocale;
   created_at: string;
   updated_at: string;
+  /** Set when the person deleted their account; the name stays, struck through. */
+  deleted_at?: string | null;
 };
 
 export type ThemePreference = "light" | "dark" | "system";
@@ -358,6 +360,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      delete_my_account: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
       close_table: {
         Args: { p_table_id: string };
         Returns: undefined;

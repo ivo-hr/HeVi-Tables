@@ -19,9 +19,9 @@ import type {
 } from "@/lib/types";
 
 const systemDescriptions: Record<PointSystem, string> = {
-  WtA: "Una única fila gana todos los puntos.",
+  WtA: "Un único registro gana todos los puntos.",
   Pod: "El primero recibe el máximo; cada posición resta 2.",
-  EC: "Asigna manualmente los puntos de cada fila."
+  EC: "Asigna a mano los puntos de cada registro."
 };
 
 const pointSystemOptions = [
@@ -43,7 +43,7 @@ const numberOrderOptions = [
 export function CreateTableForm({ groupId }: { groupId: string }) {
   const { t } = useLanguage();
   const localizedSystemDescriptions: Record<PointSystem, string> = {
-    WtA: t("Una fila se lo lleva todo.", "One entry takes it all."),
+    WtA: t("Un registro se lo lleva todo.", "One entry takes it all."),
     Pod: t("El primero se lleva el máximo; cada puesto, 2 menos.", "First gets the max; each place after drops 2."),
     EC: t("Tú repartes los puntos a mano.", "You hand out the points.")
   };

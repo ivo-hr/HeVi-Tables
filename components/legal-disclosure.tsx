@@ -110,7 +110,7 @@ export function LegalDisclosure() {
 
             <h3>{t("Para qué y con qué base", "Why, and on what legal basis")}</h3>
             <ul>
-              <li>{t("Para que la app funcione (cuenta, grupos, tablas, ránking): porque tú lo pides al usarla.", "To run the app (account, groups, tables, leaderboard): because you ask for it by using it.")}</li>
+              <li>{t("Para que la app funcione (cuenta, grupos, tablas, ranking): porque tú lo pides al usarla.", "To run the app (account, groups, tables, leaderboard): because you ask for it by using it.")}</li>
               <li>{t("Para mandarte avisos al móvil: tu consentimiento. Lo retiras desde Ajustes cuando quieras.", "To send notifications to your device: your consent. You can withdraw it in Settings at any time.")}</li>
               <li>{t("Para proteger cuentas y arreglar fallos: interés legítimo en que el servicio sea seguro.", "To protect accounts and fix bugs: legitimate interest in keeping the service secure.")}</li>
               <li>{t("Para cumplir la ley si una autoridad lo pide: obligación legal.", "To comply with the law if an authority requires it: legal obligation.")}</li>
@@ -127,15 +127,15 @@ export function LegalDisclosure() {
             <h3>{t("Cuánto tiempo", "How long")}</h3>
             <p>
               {t(
-                "Mientras tu cuenta o tu grupo existan, para que el historial siga ahí. La suscripción push dura hasta que la desactives o caduque. Las copias de seguridad y los registros de seguridad se guardan el tiempo técnico o legal necesario. Si quieres que borremos tu cuenta, pídelo por el canal de contacto; solo guardaremos algo si la ley lo obliga.",
-                "As long as your account or group exists, so the history stays. The push subscription lasts until you turn it off or it expires. Backups and security logs are kept for as long as technically or legally needed. To have your account deleted, ask through the contact channel; we only keep something if the law requires it."
+                "Mientras tu cuenta o tu grupo existan, para que el historial siga ahí. La suscripción push dura hasta que la desactives o caduque. Las copias de seguridad y los registros de seguridad se guardan el tiempo técnico o legal necesario. Puedes borrar tu cuenta desde Perfil: se eliminan tu acceso, tu email, tu foto y tus avisos. Tu nombre se mantiene, tachado, en los registros que compartías con otras personas, para que sus puntos no cambien; si quieres que también lo quitemos, pídelo por el canal de contacto.",
+                "As long as your account or group exists, so the history stays. The push subscription lasts until you turn it off or it expires. Backups and security logs are kept for as long as technically or legally needed. You can delete your account from Profile: your sign-in, email, photo and notifications are removed. Your name stays, struck through, in entries you shared with other people so their points don't change; if you want it removed too, ask through the contact channel."
               )}
             </p>
 
             <h3>{t("Tus derechos", "Your rights")}</h3>
             <p>
               {t(
-                "Puedes pedir acceso, corrección, borrado, oposición, limitación y portabilidad de tus datos, y retirar cualquier consentimiento. El ránking solo suma puntos con reglas visibles; no toma decisiones con efectos legales. Si no te damos respuesta, puedes reclamar ante la Agencia Española de Protección de Datos.",
+                "Puedes pedir acceso, corrección, borrado, oposición, limitación y portabilidad de tus datos, y retirar cualquier consentimiento. El ranking solo suma puntos con reglas visibles; no toma decisiones con efectos legales. Si no te damos respuesta, puedes reclamar ante la Agencia Española de Protección de Datos.",
                 "You can ask for access, correction, deletion, objection, restriction and portability of your data, and withdraw any consent. The leaderboard only adds up points with visible rules; it makes no decisions with legal effects. If we don't answer, you can complain to the Spanish Data Protection Agency (AEPD)."
               )}
             </p>
