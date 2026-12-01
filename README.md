@@ -1,6 +1,6 @@
-# HeVi Tables
+# Tablazo
 
-HeVi Tables is a private, mobile-first PWA for running predictions, friendly
+Tablazo is a private, mobile-first PWA for running predictions, friendly
 bets, and competitions. Friends can create custom tables, draw or upload a
 cover, assign participants to entries, close the result under a predefined
 scoring system, and compare weekly, monthly, or all-time leaderboards.
@@ -286,7 +286,7 @@ the app has been suspended or closed.
 
 The function endpoint deliberately skips JWT verification because PostgreSQL
 calls it asynchronously. The function itself rejects every request whose
-`x-hevi-webhook-secret` header does not match its secret. VAPID private material
+`x-tablazo-webhook-secret` header does not match its secret. VAPID private material
 never reaches the browser or repository.
 
 For fully local testing, put the public key in `.env.local`, serve the function
@@ -355,7 +355,7 @@ arbitrary user-provided CSS values.
 
 ### Language and legal information
 
-The root layout reads the `hevi_locale` cookie before rendering, so public and
+The root layout reads the `tablazo_locale` cookie before rendering, so public and
 authenticated server output use the same language without client-only text
 swaps. Each profile also stores `es` or `en`; login synchronizes that saved
 choice to the browser, while Settings updates both. Validation, Server Action
@@ -732,13 +732,13 @@ five days with Cron-Job.org or another monitor. Send the secret in the
 
 ## Deployment
 
-HeVi Tables is hosted on **Netlify** at `https://hevi.netlify.app`. The
+Tablazo is hosted on **Netlify** at `https://tablazo.netlify.app`. The
 step-by-step guide covers Netlify, Supabase, Google sign-in and Web Push:
 [`docs/CLOUD_SETUP.md`](docs/CLOUD_SETUP.md).
 
 In short:
 
-1. Create the site once with `npm run netlify -- create hevi` after
+1. Create the site once with `npm run netlify -- create tablazo` after
    `npm run netlify -- login`.
 2. Apply the migrations to the hosted Supabase project with
    `npx supabase db push`.
@@ -746,8 +746,8 @@ In short:
    `npm run netlify -- env set NAME value`. `NEXT_PUBLIC_*` values are inlined
    at build time.
 4. In Supabase Auth, set the Site URL to the Netlify address and allow
-   `https://hevi.netlify.app/auth/callback`,
-   `https://*--hevi.netlify.app/auth/callback` (previews) and
+   `https://tablazo.netlify.app/auth/callback`,
+   `https://*--tablazo.netlify.app/auth/callback` (previews) and
    `http://localhost:3000/auth/callback`.
 5. Deploy with `npm run deploy`, or `npm run deploy:preview` for a preview.
 

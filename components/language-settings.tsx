@@ -41,7 +41,7 @@ export function LanguageSettings() {
         </span>
         <div>
           <span className="eyebrow">{t("Idioma", "Language")}</span>
-          <h2>{t("Elige cómo habla HeVi", "Choose how HeVi speaks")}</h2>
+          <h2>{t("Elige cómo habla Tablazo", "Choose how Tablazo speaks")}</h2>
           <p>
             {t(
               "Se guarda en tu cuenta y también en este navegador.",

@@ -1,25 +1,25 @@
-# Setting up HeVi Tables online (Netlify + Supabase + Google sign-in + push)
+# Setting up Tablazo online (Netlify + Supabase + Google sign-in + push)
 
-This guide puts HeVi Tables online at **`https://hevi.netlify.app`**, or the
+This guide puts Tablazo online at **`https://tablazo.netlify.app`**, or the
 closest free name. It assumes you have never used Netlify, Supabase or Google
 Cloud. Follow the parts in order; the first time takes about **60–75
 minutes**.
 
-All the services have a free tier, and none asks for a card for what HeVi
+All the services have a free tier, and none asks for a card for what Tablazo
 Tables needs.
 
 ---
 
 ## What each service does
 
-| Service | What it is | What HeVi Tables uses it for |
+| Service | What it is | What Tablazo uses it for |
 |---|---|---|
 | **Netlify** | Website host | Runs the app: its pages, its server code (Server Actions, the login callback, image processing) and its static files. |
 | **Supabase** | Database, login, file storage | Stores groups, tables, entries and rankings. It also handles email and Google sign-in, stores avatars, covers and evidence photos, and runs the push-notification function. |
 | **Google Cloud** | Google's developer console | Enables **"Sign in with Google"**. |
 
 ```
- Phone / laptop ──▶ Netlify (HeVi Tables, Next.js)
+ Phone / laptop ──▶ Netlify (Tablazo, Next.js)
        │                   │  server code talks to ▼
        │              Supabase: Postgres + Auth + Storage + Realtime
        │                   │  new notification ▼
@@ -28,7 +28,7 @@ Tables needs.
 
 ### Why deploys run inside WSL (Linux on Windows)
 
-Petalli builds on Windows and uploads a static folder. HeVi Tables can't do
+Petalli builds on Windows and uploads a static folder. Tablazo can't do
 that, for two reasons:
 
 * It is a Next.js app with server code. Netlify's Next.js adapter
@@ -39,7 +39,7 @@ that, for two reasons:
 `npm run deploy` therefore still runs from PowerShell, but the build happens in
 your **Ubuntu (WSL)**:
 
-1. It copies the project to `~/.hevi-tables-build` inside Ubuntu.
+1. It copies the project to `~/.tablazo-build` inside Ubuntu.
 2. It installs dependencies there.
 3. It runs `netlify deploy --build`.
 
@@ -74,7 +74,7 @@ You never need to open Ubuntu yourself.
 Keep a note **outside** the project folder (or in your password manager):
 
 ```
-Netlify site address:     https://hevi.netlify.app       (or what you got)
+Netlify site address:     https://tablazo.netlify.app       (or what you got)
 Supabase Project URL:     https://______________.supabase.co
 Supabase project ref:     ______________   (the part before .supabase.co)
 Supabase callback URL:    https://______________.supabase.co/auth/v1/callback
@@ -107,7 +107,7 @@ curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bas
 ```
 
 If your WSL distribution isn't called `Ubuntu`, set
-`$env:HEVI_WSL_DISTRO = "<name>"` before running the `npm run …` commands.
+`$env:TABLAZO_WSL_DISTRO = "<name>"` before running the `npm run …` commands.
 
 ---
 
@@ -128,17 +128,18 @@ npm run netlify -- login
 A browser tab opens. Click **Authorize**. The login is stored inside Ubuntu,
 so you only do this once.
 
-### 1.3 Create the site named `hevi`
+### 1.3 Create the site named `tablazo`
 
 ```powershell
-npm run netlify -- create hevi
+npm run netlify -- create tablazo
 ```
 
 * If it asks for a **team**, pick yours.
-* If `hevi` is taken, run it again with another name, e.g.
-  `npm run netlify -- create hevi-tables`.
+* If the name is taken, Netlify picks one with a number on the end (e.g.
+  `tablazo-491`). Rename it in **Project configuration → General → Change
+  project name**. The site and its link stay the same.
 
-It prints the **Site URL** (e.g. `https://hevi.netlify.app`).
+It prints the **Site URL** (e.g. `https://tablazo.netlify.app`).
 ➜ Write it in your note as **Netlify site address**. The link to the site is
 saved in `.netlify/state.json`. That folder is git-ignored.
 
@@ -151,9 +152,9 @@ Don't deploy yet: the app needs Supabase first (Parts 2–5).
 ### 2.1 Account and project
 
 1. Go to <https://supabase.com/dashboard/sign-up> and sign up.
-2. Create an **organization** (`HeVi`, Personal, **Free**).
+2. Create an **organization** (`Tablazo`, Personal, **Free**).
 3. Click **New project**:
-   * **Project name:** `hevi-tables`
+   * **Project name:** `tablazo`
    * **Database password:** **Generate a password**, then copy it into your
      password manager.
    * **Region:** an EU region, e.g. **Central EU (Frankfurt)**.
@@ -174,7 +175,7 @@ Your **Supabase callback URL** is the Project URL plus `/auth/v1/callback`.
 
 ### 2.3 Create the database (all migrations)
 
-HeVi Tables has 20 migration files, so use the Supabase CLI that ships with the
+Tablazo has 21 migration files, so use the Supabase CLI that ships with the
 project instead of copy-pasting them:
 
 ```powershell
@@ -186,7 +187,7 @@ npx supabase db push
 * `login` opens a browser tab. Approve it.
 * `link` asks for the **database password** from 2.1.
 * `db push` lists the migrations and asks to apply them. Answer `Y`. The
-  last one is `20261201000000_security_hardening.sql`.
+  last one is `20261201010000_tablazo_webhook_header.sql`.
 
 Check the result: **Table Editor** should show `perfiles`, `grupos`,
 `grupo_miembros`, `tablas`, `tabla_filas`, `notificaciones` and
@@ -196,7 +197,7 @@ Check the result: **Table Editor** should show `perfiles`, `grupos`,
 
 ### 2.4 Turn off email confirmation
 
-HeVi Tables doesn't send confirmation emails: new accounts can be used
+Tablazo doesn't send confirmation emails: new accounts can be used
 straight away. Supabase sends them by default, and on the free tier its
 built-in sender only reaches your own team's addresses anyway.
 
@@ -210,7 +211,7 @@ invite codes still keep groups private.
 
 ---
 
-# Part 3 — Tell Google about HeVi Tables (≈15 min)
+# Part 3 — Tell Google about Tablazo (≈15 min)
 
 > Google's console moves menus around. If a name doesn't match, search for
 > **"Google Auth Platform"** in the top bar.
@@ -218,19 +219,19 @@ invite codes still keep groups private.
 ### 3.1 Project
 
 <https://console.cloud.google.com/> → project picker → **New project** →
-name `HeVi Tables` → **Create**. Then select it in the picker.
+name `Tablazo` → **Create**. Then select it in the picker.
 
 ### 3.2 Consent screen
 
 **APIs & Services → OAuth consent screen** (or **Google Auth Platform → Get
 started**):
 
-1. **App name:** `HeVi Tables`. **Support email:** yours.
+1. **App name:** `Tablazo`. **Support email:** yours.
 2. **Audience:** **External**.
 3. **Contact:** your email. Accept the policy and click **Create**.
 4. **Branding → Authorized domains**: add
    * `<project-ref>.supabase.co`
-   * `hevi.netlify.app` (your Netlify address, without `https://`)
+   * `tablazo.netlify.app` (your Netlify address, without `https://`)
 
    **Don't upload a logo yet.** A logo triggers a review that takes days.
 5. **Audience → Test users**: add your Gmail and your friends' addresses.
@@ -240,10 +241,10 @@ started**):
 
 ### 3.3 OAuth client
 
-**Clients → + Create client → Web application**, name `HeVi Tables web`:
+**Clients → + Create client → Web application**, name `Tablazo web`:
 
 * **Authorized JavaScript origins:**
-  * `https://hevi.netlify.app`
+  * `https://tablazo.netlify.app`
   * `http://localhost:3000`
 * **Authorized redirect URIs:** **only** the Supabase callback URL,
   `https://<project-ref>.supabase.co/auth/v1/callback`.
@@ -265,10 +266,10 @@ secret** straight into your password manager.
 
 **Authentication → URL Configuration**:
 
-* **Site URL:** `https://hevi.netlify.app`
+* **Site URL:** `https://tablazo.netlify.app`
 * **Redirect URLs** (add each one):
-  * `https://hevi.netlify.app/auth/callback`
-  * `https://*--hevi.netlify.app/auth/callback` (preview deploys)
+  * `https://tablazo.netlify.app/auth/callback`
+  * `https://*--tablazo.netlify.app/auth/callback` (preview deploys)
   * `http://localhost:3000/auth/callback`
 
 **Save**. Keep **Allow new users to sign up** **on**.
@@ -291,7 +292,7 @@ Then run each line, replacing the `<…>` parts:
 ```powershell
 npm run netlify -- env set NEXT_PUBLIC_SUPABASE_URL https://<project-ref>.supabase.co
 npm run netlify -- env set NEXT_PUBLIC_SUPABASE_ANON_KEY <publishable-key>
-npm run netlify -- env set NEXT_PUBLIC_SITE_URL https://hevi.netlify.app
+npm run netlify -- env set NEXT_PUBLIC_SITE_URL https://tablazo.netlify.app
 npm run netlify -- env set HEALTHCHECK_SECRET <health-check-secret>
 npm run netlify -- env set NEXT_PUBLIC_LEGAL_CREATOR "Ivo (ivo-hr)"
 npm run netlify -- env set NEXT_PUBLIC_LEGAL_CONTACT https://github.com/ivo-hr/HeVi-Tables/issues
@@ -364,22 +365,22 @@ npm run deploy
 ```
 
 The first run takes 2–4 minutes because it installs dependencies inside
-Ubuntu. At the end it prints **Production URL: https://hevi.netlify.app**.
+Ubuntu. At the end it prints **Production URL: https://tablazo.netlify.app**.
 
 * **Preview without touching production:** `npm run deploy:preview` prints a
-  unique `https://<id>--hevi.netlify.app` address.
+  unique `https://<id>--tablazo.netlify.app` address.
 * **Try the build without uploading:** `npm run netlify -- build`.
 
 ### Check it
 
-1. Open the site. The login page should show the HeVi table mascot.
+1. Open the site. The login page should show the Tablazo table mascot.
 2. Create an account (email or Google), then create a group and a table, and
    add an entry with a photo.
 3. **Profile → notifications → enable**, then use the test button.
 4. Health check (replace the secret):
 
    ```powershell
-   curl.exe -H "Authorization: Bearer <health-check-secret>" https://hevi.netlify.app/api/health
+   curl.exe -H "Authorization: Bearer <health-check-secret>" https://tablazo.netlify.app/api/health
    ```
 
    Expected: `{"ok":true,…}`. If the site sees little use, a free monitor

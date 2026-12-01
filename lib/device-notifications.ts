@@ -1,6 +1,6 @@
 import type { Notification as AppNotification } from "@/lib/types";
 
-export const DEVICE_NOTIFICATIONS_KEY = "hevi-device-notifications";
+export const DEVICE_NOTIFICATIONS_KEY = "tablazo-device-notifications";
 
 export function notificationHref(notification: AppNotification) {
   if (notification.group_id && notification.table_id) {
@@ -44,7 +44,7 @@ export async function showDeviceNotification(notification: AppNotification) {
     body: notification.body,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
-    tag: `hevi-${notification.id}`,
+    tag: `tablazo-${notification.id}`,
     data: { url: notificationHref(notification) }
   });
 }

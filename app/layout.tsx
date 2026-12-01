@@ -23,28 +23,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: siteUrl(),
     title: {
-      default: "HeVi Tables",
-      template: "%s · HeVi Tables"
+      default: "Tablazo",
+      template: "%s · Tablazo"
     },
     description,
-    applicationName: "HeVi Tables",
+    applicationName: "Tablazo",
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "HeVi"
+      title: "Tablazo"
     },
     // Link previews when an invite is shared in a chat app.
     openGraph: {
       type: "website",
-      siteName: "HeVi Tables",
-      title: "HeVi Tables",
+      siteName: "Tablazo",
+      title: "Tablazo",
       description,
       locale: locale === "en" ? "en_GB" : "es_ES",
-      images: [{ url: "/brand/logo.png", width: 512, height: 512, alt: "HeVi Tables" }]
+      images: [{ url: "/brand/logo.png", width: 512, height: 512, alt: "Tablazo" }]
     },
     twitter: {
       card: "summary",
-      title: "HeVi Tables",
+      title: "Tablazo",
       description,
       images: ["/brand/logo.png"]
     },

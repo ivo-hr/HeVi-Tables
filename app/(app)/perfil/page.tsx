@@ -49,7 +49,7 @@ export default async function ProfilePage() {
           <Settings size={14} />
           {t("Ajustes de cuenta", "Account settings")}
         </span>
-        <h1>{t("Tu perfil en HeVi.", "Your HeVi profile.")}</h1>
+        <h1>{t("Tu perfil en Tablazo.", "Your Tablazo profile.")}</h1>
         <p>{t("Actualiza tu nombre y la foto que aparecerá junto a tus puntos.", "Update the name and photo shown next to your points.")}</p>
       </header>
       <section className="profile-card">

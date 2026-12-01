@@ -57,8 +57,8 @@ export function LegalDisclosure() {
           <strong>© 2026 {LEGAL_CREATOR}</strong>
           <span>
             {t(
-              "HeVi y sus recursos visuales originales. Creado por",
-              "HeVi and its original visual assets. Created by"
+              "Tablazo y sus recursos visuales originales. Creado por",
+              "Tablazo and its original visual assets. Created by"
             )}{" "}
             {LEGAL_CREATOR}.
           </span>
@@ -74,7 +74,7 @@ export function LegalDisclosure() {
           <div className="legal-copy">
             <h3>{t("Responsable del servicio", "Service operator")}</h3>
             <p>
-              {t("HeVi ha sido creado y es mantenido por", "HeVi was created and is maintained by")} {LEGAL_CREATOR}.
+              {t("Tablazo ha sido creado y es mantenido por", "Tablazo was created and is maintained by")} {LEGAL_CREATOR}.
               {" "}{t("Canal de contacto:", "Contact channel:")}{" "}
               <a href={legalContactHref()} target="_blank" rel="noreferrer">
                 {LEGAL_CONTACT} <ExternalLink size={13} />
@@ -85,8 +85,8 @@ export function LegalDisclosure() {
             <h3>{t("Propiedad intelectual", "Intellectual property")}</h3>
             <p>
               {t(
-                "El código fuente se publica con la licencia no comercial incluida en el repositorio. La marca, el logotipo y los recursos visuales originales pertenecen a su creador salvo que se indique otra cosa. No se concede permiso para presentar una copia o modificación como producto oficial de HeVi.",
-                "The source code is published under the non-commercial licence included in the repository. The brand, logo and original visual assets belong to their creator unless stated otherwise. No permission is granted to present a copy or modification as an official HeVi product."
+                "El código fuente se publica con la licencia no comercial incluida en el repositorio. La marca, el logotipo y los recursos visuales originales pertenecen a su creador salvo que se indique otra cosa. No se concede permiso para presentar una copia o modificación como producto oficial de Tablazo.",
+                "The source code is published under the non-commercial licence included in the repository. The brand, logo and original visual assets belong to their creator unless stated otherwise. No permission is granted to present a copy or modification as an official Tablazo product."
               )}
             </p>
             <a href={`${LEGAL_REPOSITORY}/blob/main/LICENSE.md`} target="_blank" rel="noreferrer">
@@ -103,7 +103,7 @@ export function LegalDisclosure() {
           <div className="legal-copy">
             <h3>{t("Responsable y contacto", "Controller and contact")}</h3>
             <p>
-              {LEGAL_CREATOR} {t("es responsable del tratamiento asociado a HeVi. Puedes plantear consultas o ejercer tus derechos mediante", "is the controller for processing associated with HeVi. You can ask questions or exercise your rights through")} {" "}
+              {LEGAL_CREATOR} {t("es responsable del tratamiento asociado a Tablazo. Puedes plantear consultas o ejercer tus derechos mediante", "is the controller for processing associated with Tablazo. You can ask questions or exercise your rights through")} {" "}
               <a href={legalContactHref()} target="_blank" rel="noreferrer">{LEGAL_CONTACT}</a>.
             </p>
             <p>
@@ -169,8 +169,8 @@ export function LegalDisclosure() {
           <div className="legal-copy">
             <p>
               {t(
-                "HeVi usa únicamente almacenamiento técnico necesario: cookies de sesión de Supabase para mantener el acceso, una preferencia de idioma, almacenamiento local para el estado de avisos y caché para el funcionamiento offline. No se usan cookies publicitarias ni de analítica en este repositorio. Por eso no se muestra un banner de consentimiento. Si en producción se añaden tecnologías no esenciales, el operador deberá informar y solicitar el consentimiento antes de activarlas.",
-                "HeVi uses only necessary technical storage: Supabase session cookies to keep you signed in, a language preference, local storage for notification status and a cache for offline operation. This repository uses no advertising or analytics cookies, so no consent banner is shown. If non-essential technologies are added in production, the operator must disclose them and request consent before enabling them."
+                "Tablazo usa únicamente almacenamiento técnico necesario: cookies de sesión de Supabase para mantener el acceso, una preferencia de idioma, almacenamiento local para el estado de avisos y caché para el funcionamiento offline. No se usan cookies publicitarias ni de analítica en este repositorio. Por eso no se muestra un banner de consentimiento. Si en producción se añaden tecnologías no esenciales, el operador deberá informar y solicitar el consentimiento antes de activarlas.",
+                "Tablazo uses only necessary technical storage: Supabase session cookies to keep you signed in, a language preference, local storage for notification status and a cache for offline operation. This repository uses no advertising or analytics cookies, so no consent banner is shown. If non-essential technologies are added in production, the operator must disclose them and request consent before enabling them."
               )}
             </p>
           </div>
@@ -183,7 +183,7 @@ export function LegalDisclosure() {
           </summary>
           <div className="legal-copy">
             <ul>
-              <li>{t("HeVi es una herramienta social y de entretenimiento. No organiza apuestas con dinero ni valida resultados del mundo real.", "HeVi is a social and entertainment tool. It does not organise gambling for money or validate real-world results.")}</li>
+              <li>{t("Tablazo es una herramienta social y de entretenimiento. No organiza apuestas con dinero ni valida resultados del mundo real.", "Tablazo is a social and entertainment tool. It does not organise gambling for money or validate real-world results.")}</li>
               <li>{t("Debes tener capacidad legal para usar el servicio; los menores necesitan autorización cuando la normativa aplicable lo exija.", "You must have legal capacity to use the service; minors require authorisation where applicable law requires it.")}</li>
               <li>{t("Eres responsable del contenido que subes y debes contar con permiso sobre imágenes, nombres y evidencias. No subas datos sensibles, contenido ilícito, abusivo o que vulnere derechos ajenos.", "You are responsible for uploaded content and must have permission for images, names and evidence. Do not upload sensitive, unlawful or abusive content, or material that infringes anyone else's rights.")}</li>
               <li>{t("Protege tu cuenta y comparte códigos de grupo solo con quien deba entrar. El creador del grupo puede renovar el código.", "Protect your account and share group codes only with intended members. The group creator can rotate the code.")}</li>

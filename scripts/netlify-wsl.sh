@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and deploys HeVi Tables to Netlify from Linux (WSL).
+# Builds and deploys Tablazo to Netlify from Linux (WSL).
 #
 # Netlify's Next.js adapter cannot bundle the app on Windows, and sharp must
 # ship its Linux binary, so `npm run deploy` (scripts/netlify.mjs) runs this
@@ -28,7 +28,7 @@ fi
 SRC="$1"
 CMD="$2"
 shift 2
-BUILD_DIR="$HOME/.hevi-tables-build"
+BUILD_DIR="$HOME/.tablazo-build"
 NETLIFY="npx --yes netlify-cli@27"
 # The checkout lives on the Windows drive and belongs to another owner.
 GIT="git -c safe.directory=*"
@@ -42,12 +42,12 @@ sync_sources() {
       --exclude node_modules --exclude .next --exclude .netlify \
       "$SRC/" "$BUILD_DIR/"
   # rsync --files-from does not delete files removed from git; prune them.
-  (cd "$SRC" && $GIT ls-files -co --exclude-standard) | sort > "$BUILD_DIR/.hevi-files"
+  (cd "$SRC" && $GIT ls-files -co --exclude-standard) | sort > "$BUILD_DIR/.tablazo-files"
   (cd "$BUILD_DIR" && find . -path ./node_modules -prune -o -path ./.next -prune \
       -o -path ./.netlify -prune -o -type f -print | sed 's|^\./||' | sort) |
-    comm -23 - "$BUILD_DIR/.hevi-files" |
-    { grep -v '^\.hevi-files$' || true; } | (cd "$BUILD_DIR" && xargs -r rm -f)
-  rm -f "$BUILD_DIR/.hevi-files"
+    comm -23 - "$BUILD_DIR/.tablazo-files" |
+    { grep -v '^\.tablazo-files$' || true; } | (cd "$BUILD_DIR" && xargs -r rm -f)
+  rm -f "$BUILD_DIR/.tablazo-files"
 }
 
 link_state() {
@@ -69,10 +69,10 @@ case "$CMD" in
     $NETLIFY login
     ;;
   create)
-    # Creates the Netlify site (default name "hevi" -> hevi.netlify.app) and
+    # Creates the Netlify site (default name "tablazo" -> tablazo.netlify.app) and
     # links this checkout to it.
     link_state
-    $NETLIFY sites:create --name "${1:-hevi}"
+    $NETLIFY sites:create --name "${1:-tablazo}"
     save_state
     ;;
   link)

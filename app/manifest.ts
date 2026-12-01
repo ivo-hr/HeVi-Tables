@@ -4,8 +4,8 @@ import { getServerTranslator } from "@/lib/i18n-server";
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const { locale, t } = await getServerTranslator();
   return {
-    name: "HeVi Tables",
-    short_name: "HeVi",
+    name: "Tablazo",
+    short_name: "Tablazo",
     description: t("Predicciones privadas, resultados cerrados y ránkings con memoria.", "Private predictions, final results and leaderboards with a memory."),
     start_url: "/",
     id: "/",

@@ -38,13 +38,12 @@ export function AppShell({ profile, userId, notifications, children }: AppShellP
         accent={profile.accent_color}
       />
       <header className="topbar">
-        <Link href="/" className="brand" aria-label={t("HeVi Tables, inicio", "HeVi Tables, home")}>
+        <Link href="/" className="brand" aria-label={t("Tablazo, inicio", "Tablazo, home")}>
           <span className="brand-mark" aria-hidden="true">
             <Image src="/brand/logo.png" alt="" width={48} height={48} priority />
           </span>
           <span>
-            <strong>HeVi</strong>
-            <small>tables</small>
+            <strong>Tablazo</strong>
           </span>
         </Link>
         <div className="topbar-tools">

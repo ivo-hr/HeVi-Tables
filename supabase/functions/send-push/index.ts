@@ -65,7 +65,7 @@ Deno.serve(async (request) => {
   const webhookSecret = Deno.env.get("PUSH_WEBHOOK_SECRET");
   if (
     !webhookSecret ||
-    !(await secretsMatch(request.headers.get("x-hevi-webhook-secret"), webhookSecret))
+    !(await secretsMatch(request.headers.get("x-tablazo-webhook-secret"), webhookSecret))
   ) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -111,7 +111,7 @@ Deno.serve(async (request) => {
   const message = JSON.stringify({
     title: payload.record.title,
     body: payload.record.body,
-    tag: `hevi-${payload.record.id}`,
+    tag: `tablazo-${payload.record.id}`,
     url: notificationUrl(payload.record)
   });
   const expiredEndpoints: string[] = [];

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const distro = process.env.HEVI_WSL_DISTRO || "Ubuntu";
+const distro = process.env.TABLAZO_WSL_DISTRO || "Ubuntu";
 
 function run(command, commandArgs) {
   const result = spawnSync(command, commandArgs, { stdio: "inherit" });
