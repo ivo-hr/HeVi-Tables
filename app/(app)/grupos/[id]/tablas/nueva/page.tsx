@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Palette } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -43,17 +43,7 @@ export default async function NewTablePage({ params }: NewTablePageProps) {
         {t("Volver a", "Back to")} {group.name}
       </Link>
       <header className="page-heading">
-        <span className="eyebrow">
-          <Palette size={14} />
-          {t("Nueva tabla", "New table")} · {group.name}
-        </span>
-        <h1>{t("Empieza por el lienzo.", "Start with the canvas.")}</h1>
-        <p>
-          {t(
-            "La verá todo el grupo. Y solo juegan los del grupo.",
-            "The whole group sees it. Only members get to play."
-          )}
-        </p>
+        <h1>{t("Nueva tabla", "New table")}</h1>
       </header>
       <CreateTableForm groupId={group.id} />
     </div>

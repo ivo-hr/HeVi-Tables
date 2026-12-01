@@ -23,9 +23,9 @@ export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
   return (
     <aside className="invite-card">
       <div>
-        <span className="eyebrow">{t("Comparte el acceso", "Share access")}</span>
+        <span className="eyebrow">{t("Invitar", "Invite")}</span>
         <h2>{t("Código del grupo", "Group code")}</h2>
-        <p>{t("Quien tenga el código, entra. Ojo a quién se lo das.", "Anyone with this code gets in. Choose wisely.")}</p>
+        <p>{t("Cualquiera con este código puede unirse al grupo.", "Anyone with this code can join the group.")}</p>
       </div>
       <div className="invite-code-row">
         <code>{code}</code>

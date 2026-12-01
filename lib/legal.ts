@@ -15,7 +15,7 @@ export const LEGAL_REPOSITORY =
   process.env.NEXT_PUBLIC_LEGAL_REPOSITORY?.trim() ||
   "https://github.com/ivo-hr/HeVi-Tables";
 
-export const LEGAL_UPDATED_AT = "2026-08-12";
+export const LEGAL_UPDATED_AT = "2026-12-01";
 
 export function legalContactHref() {
   return LEGAL_CONTACT.includes("@") && !LEGAL_CONTACT.startsWith("http")

@@ -13,8 +13,8 @@ export default async function OfflinePage() {
         <h1>{t("Te has quedado sin conexión", "You're offline")}</h1>
         <p>
           {t(
-            "Sin internet no hay ránking.",
-            "No internet, no leaderboard."
+            "Vuelve a intentarlo cuando tengas conexión.",
+            "Try again once you're back online."
           )}
         </p>
         <Link href="/" className="primary-button">

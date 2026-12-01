@@ -211,7 +211,7 @@ export function TableExplorer({
         <div className="empty-table-filter">
           <FilterX size={28} />
           <strong>{t("Ninguna tabla encaja", "No tables match")}</strong>
-          <p>{t("Los filtros se han venido arriba.", "The filters got a bit carried away.")}</p>
+          <p>{t("Prueba con otros filtros.", "Try different filters.")}</p>
           <button type="button" className="secondary-button" onClick={reset}>
             {t("Ver todas", "View all")}
           </button>

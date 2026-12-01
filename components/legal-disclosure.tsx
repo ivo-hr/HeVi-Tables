@@ -25,7 +25,7 @@ const AEPD_CLAIMS = "https://sedeagpd.gob.es/sede-electronica-web/";
 const GDPR = "https://eur-lex.europa.eu/eli/reg/2016/679/oj";
 
 export function LegalDisclosure() {
-  const { locale, t, date } = useLanguage();
+  const { t, date } = useLanguage();
   const updated = date(LEGAL_UPDATED_AT, {
     day: "numeric",
     month: "long",
@@ -40,14 +40,7 @@ export function LegalDisclosure() {
           <Scale size={19} />
         </span>
         <div>
-          <span className="eyebrow">{t("Información legal", "Legal information")}</span>
-          <h2>{t("La letra pequeña, sin esconderla", "The small print, not hidden")}</h2>
-          <p>
-            {t(
-              "Quién está detrás y qué se hace con tus datos.",
-              "Who runs this and what happens to your data."
-            )}
-          </p>
+          <h2>{t("Privacidad y condiciones", "Privacy and terms")}</h2>
         </div>
       </div>
 
@@ -56,11 +49,7 @@ export function LegalDisclosure() {
         <p>
           <strong>© 2026 {LEGAL_CREATOR}</strong>
           <span>
-            {t(
-              "Tablazo y sus recursos visuales originales. Creado por",
-              "Tablazo and its original visual assets. Created by"
-            )}{" "}
-            {LEGAL_CREATOR}.
+            {t("Sin anuncios, sin analítica y sin venta de datos.", "No ads, no analytics, no selling your data.")}
           </span>
         </p>
       </div>
@@ -69,28 +58,27 @@ export function LegalDisclosure() {
         <details>
           <summary>
             <FileText size={17} />
-            <span>{t("Aviso legal y autoría", "Legal notice and authorship")}</span>
+            <span>{t("Quién lo hace", "Who runs it")}</span>
           </summary>
           <div className="legal-copy">
-            <h3>{t("Responsable del servicio", "Service operator")}</h3>
             <p>
-              {t("Tablazo ha sido creado y es mantenido por", "Tablazo was created and is maintained by")} {LEGAL_CREATOR}.
-              {" "}{t("Canal de contacto:", "Contact channel:")}{" "}
+              {t("Tablazo lo hace y lo mantiene", "Tablazo is made and maintained by")} {LEGAL_CREATOR}.{" "}
+              {t("Contacto:", "Contact:")}{" "}
               <a href={legalContactHref()} target="_blank" rel="noreferrer">
                 {LEGAL_CONTACT} <ExternalLink size={13} />
               </a>
             </p>
-            {LEGAL_ADDRESS ? <p>{t("Dirección del responsable:", "Operator address:")} {LEGAL_ADDRESS}</p> : null}
-            {LEGAL_REGISTRATION ? <p>{t("Datos registrales o fiscales aplicables:", "Applicable registration or tax details:")} {LEGAL_REGISTRATION}</p> : null}
-            <h3>{t("Propiedad intelectual", "Intellectual property")}</h3>
+            {LEGAL_ADDRESS ? <p>{t("Dirección:", "Address:")} {LEGAL_ADDRESS}</p> : null}
+            {LEGAL_REGISTRATION ? <p>{t("Datos registrales o fiscales:", "Registration or tax details:")} {LEGAL_REGISTRATION}</p> : null}
+            <h3>{t("Código y marca", "Code and brand")}</h3>
             <p>
               {t(
-                "El código fuente se publica con la licencia no comercial incluida en el repositorio. La marca, el logotipo y los recursos visuales originales pertenecen a su creador salvo que se indique otra cosa. No se concede permiso para presentar una copia o modificación como producto oficial de Tablazo.",
-                "The source code is published under the non-commercial licence included in the repository. The brand, logo and original visual assets belong to their creator unless stated otherwise. No permission is granted to present a copy or modification as an official Tablazo product."
+                "El código es público con una licencia no comercial. El nombre, el logo y los dibujos originales son de su autor. Puedes copiar el código según la licencia, pero no presentar tu copia como el Tablazo oficial.",
+                "The code is public under a non-commercial licence. The name, logo and original artwork belong to their author. You can copy the code under the licence, but not present your copy as the official Tablazo."
               )}
             </p>
             <a href={`${LEGAL_REPOSITORY}/blob/main/LICENSE.md`} target="_blank" rel="noreferrer">
-              {t("Consultar la licencia", "Read the licence")} <ExternalLink size={13} />
+              {t("Ver la licencia", "Read the licence")} <ExternalLink size={13} />
             </a>
           </div>
         </details>
@@ -98,59 +86,57 @@ export function LegalDisclosure() {
         <details>
           <summary>
             <ShieldCheck size={17} />
-            <span>{t("Política de privacidad", "Privacy policy")}</span>
+            <span>{t("Privacidad", "Privacy")}</span>
           </summary>
           <div className="legal-copy">
-            <h3>{t("Responsable y contacto", "Controller and contact")}</h3>
+            <h3>{t("Responsable", "Data controller")}</h3>
             <p>
-              {LEGAL_CREATOR} {t("es responsable del tratamiento asociado a Tablazo. Puedes plantear consultas o ejercer tus derechos mediante", "is the controller for processing associated with Tablazo. You can ask questions or exercise your rights through")} {" "}
-              <a href={legalContactHref()} target="_blank" rel="noreferrer">{LEGAL_CONTACT}</a>.
-            </p>
-            <p>
+              {LEGAL_CREATOR}. {t("Para dudas o para ejercer tus derechos, escribe a", "For questions or to exercise your rights, contact")}{" "}
+              <a href={legalContactHref()} target="_blank" rel="noreferrer">{LEGAL_CONTACT}</a>.{" "}
               {t(
-                "Si el canal configurado es público, no publiques datos personales: solicita primero una vía privada para identificarte con seguridad.",
-                "If the configured channel is public, do not post personal data: first request a private channel so you can identify yourself safely."
+                "Si ese canal es público, no pongas datos personales ahí: pide antes un contacto privado.",
+                "If that channel is public, don't post personal data there: ask for a private contact first."
               )}
             </p>
 
-            <h3>{t("Datos tratados", "Data processed")}</h3>
+            <h3>{t("Qué datos guardamos", "What we store")}</h3>
             <ul>
-              <li>{t("Cuenta: email, identificador de autenticación, nombre visible y avatar.", "Account: email, authentication identifier, display name and avatar.")}</li>
-              <li>{t("Actividad privada: grupos, membresías, códigos de invitación, tablas, registros, puntuaciones y fechas.", "Private activity: groups, memberships, invite codes, tables, entries, scores and dates.")}</li>
-              <li>{t("Contenido aportado: descripciones, dibujos, fotos de tabla y evidencias que decidas subir.", "User content: descriptions, drawings, table photos and evidence you choose to upload.")}</li>
-              <li>{t("Avisos: suscripción Push, identificadores técnicos del navegador y estado de lectura.", "Notifications: Push subscription, technical browser identifiers and read status.")}</li>
-              <li>{t("Datos técnicos estrictamente necesarios para sesión, seguridad, idioma, diagnóstico y prevención de abuso.", "Technical data strictly required for sessions, security, language, diagnostics and abuse prevention.")}</li>
+              <li>{t("Tu cuenta: email, nombre visible y foto de perfil.", "Your account: email, display name and profile photo.")}</li>
+              <li>{t("Lo que haces en la app: grupos, códigos de invitación, tablas, registros, puntos y fechas.", "What you do in the app: groups, invite codes, tables, entries, points and dates.")}</li>
+              <li>{t("Lo que subes: descripciones, dibujos, portadas y fotos de evidencia.", "What you upload: descriptions, drawings, covers and evidence photos.")}</li>
+              <li>{t("Si activas los avisos, la suscripción push de tu navegador.", "If you turn on notifications, your browser's push subscription.")}</li>
+              <li>{t("Lo técnico imprescindible para la sesión, la seguridad y el idioma.", "The technical minimum for your session, security and language.")}</li>
             </ul>
 
-            <h3>{t("Finalidades y bases jurídicas", "Purposes and legal bases")}</h3>
+            <h3>{t("Para qué y con qué base", "Why, and on what legal basis")}</h3>
             <ul>
-              <li>{t("Prestar la cuenta, los grupos, las tablas y el ranking: ejecución del servicio solicitado.", "Provide accounts, groups, tables and rankings: performance of the requested service.")}</li>
-              <li>{t("Enviar notificaciones al dispositivo: tu consentimiento, que puedes retirar desde estos ajustes.", "Send notifications to your device: your consent, which you can withdraw in these settings.")}</li>
-              <li>{t("Proteger cuentas, investigar fallos y evitar abuso: interés legítimo en mantener un servicio seguro.", "Protect accounts, investigate faults and prevent abuse: legitimate interest in maintaining a secure service.")}</li>
-              <li>{t("Cumplir obligaciones o responder a autoridades cuando la ley lo exija: obligación legal.", "Meet obligations or respond to authorities where legally required: legal obligation.")}</li>
+              <li>{t("Para que la app funcione (cuenta, grupos, tablas, ránking): porque tú lo pides al usarla.", "To run the app (account, groups, tables, leaderboard): because you ask for it by using it.")}</li>
+              <li>{t("Para mandarte avisos al móvil: tu consentimiento. Lo retiras desde Ajustes cuando quieras.", "To send notifications to your device: your consent. You can withdraw it in Settings at any time.")}</li>
+              <li>{t("Para proteger cuentas y arreglar fallos: interés legítimo en que el servicio sea seguro.", "To protect accounts and fix bugs: legitimate interest in keeping the service secure.")}</li>
+              <li>{t("Para cumplir la ley si una autoridad lo pide: obligación legal.", "To comply with the law if an authority requires it: legal obligation.")}</li>
             </ul>
 
-            <h3>{t("Visibilidad, destinatarios y alojamiento", "Visibility, recipients and hosting")}</h3>
+            <h3>{t("Quién lo ve y dónde está", "Who sees it and where it lives")}</h3>
             <p>
               {t(
-                "Los miembros de un grupo pueden ver el perfil, las tablas y los registros de ese grupo. Las evidencias se sirven mediante enlaces temporales a miembros autorizados. Supabase procesa autenticación, base de datos y archivos; el despliegue previsto usa Vercel. No se venden datos, no hay publicidad y este repositorio no incorpora analítica de comportamiento. Los proveedores pueden tratar datos en otros países bajo sus condiciones y garantías aplicables.",
-                "Group members can see the profiles, tables and entries in that group. Evidence is served to authorised members using temporary links. Supabase processes authentication, database and files; the intended deployment uses Vercel. Data is not sold, there is no advertising and this repository includes no behavioural analytics. Providers may process data in other countries under their applicable terms and safeguards."
+                "Solo los miembros de cada grupo ven sus perfiles, tablas y registros. Las fotos de evidencia se abren con enlaces que caducan. Los datos están en Supabase (cuenta, base de datos y archivos) y la web se sirve desde Netlify. Estos proveedores pueden tratar datos fuera de España, con sus propias garantías.",
+                "Only members of a group can see its profiles, tables and entries. Evidence photos open through links that expire. Data lives on Supabase (accounts, database and files) and the site is served by Netlify. These providers may process data outside Spain under their own safeguards."
               )}
             </p>
 
-            <h3>{t("Conservación", "Retention")}</h3>
+            <h3>{t("Cuánto tiempo", "How long")}</h3>
             <p>
               {t(
-                "La información se conserva mientras la cuenta o el grupo la necesiten para prestar el servicio y mantener su histórico. Las suscripciones Push se conservan hasta que las desactives o expiren. Las solicitudes, copias de seguridad y registros de seguridad pueden mantenerse durante los plazos técnicos o legales necesarios. Puedes pedir la eliminación de tu cuenta y datos mediante el canal de contacto; algunos datos podrán conservarse si existe una obligación legal o una reclamación pendiente.",
-                "Information is retained while the account or group needs it to provide the service and preserve its history. Push subscriptions are retained until you disable them or they expire. Requests, backups and security logs may be kept for necessary technical or legal periods. You can request deletion of your account and data through the contact channel; some data may be retained where a legal obligation or pending claim applies."
+                "Mientras tu cuenta o tu grupo existan, para que el historial siga ahí. La suscripción push dura hasta que la desactives o caduque. Las copias de seguridad y los registros de seguridad se guardan el tiempo técnico o legal necesario. Si quieres que borremos tu cuenta, pídelo por el canal de contacto; solo guardaremos algo si la ley lo obliga.",
+                "As long as your account or group exists, so the history stays. The push subscription lasts until you turn it off or it expires. Backups and security logs are kept for as long as technically or legally needed. To have your account deleted, ask through the contact channel; we only keep something if the law requires it."
               )}
             </p>
 
             <h3>{t("Tus derechos", "Your rights")}</h3>
             <p>
               {t(
-                "Puedes solicitar acceso, rectificación, supresión, oposición, limitación y portabilidad, además de retirar consentimientos. El ranking aplica reglas matemáticas visibles y no adopta decisiones con efectos jurídicos. Si no quedas conforme tras contactar con el responsable, puedes reclamar ante la Agencia Española de Protección de Datos.",
-                "You may request access, rectification, erasure, objection, restriction and portability, and withdraw consent. Rankings apply visible mathematical rules and do not make decisions with legal effects. If you are not satisfied after contacting the controller, you may complain to the Spanish Data Protection Agency."
+                "Puedes pedir acceso, corrección, borrado, oposición, limitación y portabilidad de tus datos, y retirar cualquier consentimiento. El ránking solo suma puntos con reglas visibles; no toma decisiones con efectos legales. Si no te damos respuesta, puedes reclamar ante la Agencia Española de Protección de Datos.",
+                "You can ask for access, correction, deletion, objection, restriction and portability of your data, and withdraw any consent. The leaderboard only adds up points with visible rules; it makes no decisions with legal effects. If we don't answer, you can complain to the Spanish Data Protection Agency (AEPD)."
               )}
             </p>
             <div className="legal-links">
@@ -164,13 +150,13 @@ export function LegalDisclosure() {
         <details>
           <summary>
             <Cookie size={17} />
-            <span>{t("Cookies y almacenamiento local", "Cookies and local storage")}</span>
+            <span>{t("Cookies", "Cookies")}</span>
           </summary>
           <div className="legal-copy">
             <p>
               {t(
-                "Tablazo usa únicamente almacenamiento técnico necesario: cookies de sesión de Supabase para mantener el acceso, una preferencia de idioma, almacenamiento local para el estado de avisos y caché para el funcionamiento offline. No se usan cookies publicitarias ni de analítica en este repositorio. Por eso no se muestra un banner de consentimiento. Si en producción se añaden tecnologías no esenciales, el operador deberá informar y solicitar el consentimiento antes de activarlas.",
-                "Tablazo uses only necessary technical storage: Supabase session cookies to keep you signed in, a language preference, local storage for notification status and a cache for offline operation. This repository uses no advertising or analytics cookies, so no consent banner is shown. If non-essential technologies are added in production, the operator must disclose them and request consent before enabling them."
+                "Solo las necesarias: la de sesión (para que sigas dentro), la del idioma, el estado de los avisos guardado en tu navegador y una caché para que la app abra sin conexión. Nada de publicidad ni analítica, por eso no hay banner de cookies. Si eso cambia algún día, te lo preguntaremos antes.",
+                "Only the necessary ones: the session cookie (to keep you signed in), your language, notification status stored in your browser, and a cache so the app opens offline. No advertising or analytics, which is why there's no cookie banner. If that ever changes, we'll ask you first."
               )}
             </p>
           </div>
@@ -179,24 +165,24 @@ export function LegalDisclosure() {
         <details>
           <summary>
             <Scale size={17} />
-            <span>{t("Condiciones de uso y exención de responsabilidad", "Terms of use and disclaimer")}</span>
+            <span>{t("Condiciones de uso", "Terms of use")}</span>
           </summary>
           <div className="legal-copy">
             <ul>
-              <li>{t("Tablazo es una herramienta social y de entretenimiento. No organiza apuestas con dinero ni valida resultados del mundo real.", "Tablazo is a social and entertainment tool. It does not organise gambling for money or validate real-world results.")}</li>
-              <li>{t("Debes tener capacidad legal para usar el servicio; los menores necesitan autorización cuando la normativa aplicable lo exija.", "You must have legal capacity to use the service; minors require authorisation where applicable law requires it.")}</li>
-              <li>{t("Eres responsable del contenido que subes y debes contar con permiso sobre imágenes, nombres y evidencias. No subas datos sensibles, contenido ilícito, abusivo o que vulnere derechos ajenos.", "You are responsible for uploaded content and must have permission for images, names and evidence. Do not upload sensitive, unlawful or abusive content, or material that infringes anyone else's rights.")}</li>
-              <li>{t("Protege tu cuenta y comparte códigos de grupo solo con quien deba entrar. El creador del grupo puede renovar el código.", "Protect your account and share group codes only with intended members. The group creator can rotate the code.")}</li>
-              <li>{t("El servicio se ofrece tal cual, sin garantía de disponibilidad continua ni de que una puntuación resuelva una discusión con dignidad. Las reglas mostradas y el cierre de tabla determinan el resultado dentro de la app.", "The service is provided as is, without a guarantee of continuous availability or that a score will settle an argument gracefully. The displayed rules and table closure determine the result inside the app.")}</li>
-              <li>{t("El acceso puede limitarse para proteger el servicio, cumplir la ley o responder a usos abusivos. Las condiciones podrán actualizarse indicando una nueva fecha de revisión.", "Access may be restricted to protect the service, comply with the law or respond to abuse. These terms may be updated with a new revision date.")}</li>
+              <li>{t("Tablazo es para jugar entre amigos. No gestiona apuestas con dinero ni da por buenos resultados reales.", "Tablazo is for playing among friends. It doesn't handle money bets or certify real-world results.")}</li>
+              <li>{t("Si eres menor, necesitas permiso de tus padres o tutores cuando la ley lo pida.", "If you're a minor, you need permission from a parent or guardian where the law requires it.")}</li>
+              <li>{t("Lo que subes es responsabilidad tuya. Necesitas permiso para usar fotos y nombres de otras personas. Nada ilegal, ofensivo ni datos sensibles.", "You're responsible for what you upload. You need permission to use other people's photos and names. Nothing illegal, abusive or sensitive.")}</li>
+              <li>{t("Cuida tu contraseña y pasa el código del grupo solo a quien tenga que entrar. Quien creó el grupo puede cambiarlo.", "Look after your password and only share the group code with people who should join. The group's creator can change it.")}</li>
+              <li>{t("La app se ofrece tal cual, sin garantía de que esté siempre disponible. Dentro de la app, manda lo que digan las reglas de cada tabla y su cierre.", "The app is provided as is, with no guarantee it's always available. Inside the app, each table's rules and its closing decide the result.")}</li>
+              <li>{t("Podemos bloquear el acceso a quien abuse del servicio o si la ley lo exige. Si cambian estas condiciones, cambiará la fecha de abajo.", "We may block access for abuse or where the law requires it. If these terms change, the date below changes too.")}</li>
             </ul>
-            <p>{t("Se aplica la legislación española sin perjuicio de los derechos imperativos que correspondan a consumidores en su lugar de residencia.", "Spanish law applies without prejudice to mandatory consumer rights in the user's place of residence.")}</p>
+            <p>{t("Se aplica la ley española, sin quitarte los derechos de consumidor que tengas donde vives.", "Spanish law applies, without removing any consumer rights you have where you live.")}</p>
           </div>
         </details>
       </div>
 
       <small className="legal-updated">
-        {t("Última actualización", "Last updated")}: {updated} · {locale === "en" ? "English" : "Español"}
+        {t("Última actualización", "Last updated")}: {updated}
       </small>
     </footer>
   );

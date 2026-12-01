@@ -153,7 +153,7 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
                 </Link>
               </div>
               {tablesResult.error ? (
-                <p className="form-message error">{t("Las tablas no han cargado.", "Tables didn't load.")}</p>
+                <p className="form-message error">{t("No se han podido cargar las tablas.", "Couldn't load the tables.")}</p>
               ) : tables.length ? (
                 <TableExplorer
                   groupId={group.id}
@@ -169,8 +169,8 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
                     <Plus size={24} />
                   </span>
                   <div>
-                    <strong>{t("Crea la primera", "Make the first one")}</strong>
-                    <p>{t("Alguien tiene que empezar a llevar la cuenta.", "Someone has to start keeping score.")}</p>
+                    <strong>{t("Crea la primera tabla", "Create the first table")}</strong>
+                    <p>{t("Una apuesta, una competición, lo que sea.", "A bet, a contest, whatever you like.")}</p>
                   </div>
                 </Link>
               )}

@@ -33,8 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getAppLocale();
   const description =
     locale === "en"
-      ? "Predictions among friends and leaderboards that never forget."
-      : "Predicciones entre amigos y ránkings con memoria.";
+      ? "Bets between friends, written down, with a leaderboard."
+      : "Apuestas entre amigos, apuntadas y con ránking.";
   return {
     metadataBase: siteUrl(),
     title: {

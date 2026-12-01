@@ -82,7 +82,7 @@ export async function createTableAction(
   } catch {
     return {
       ok: false,
-      message: t("La portada no ha querido colaborar. Prueba otra imagen.", "That cover wouldn't cooperate. Try another image.")
+      message: t("No se ha podido procesar la portada. Prueba con otra imagen.", "Couldn't process the cover. Try another image.")
     };
   }
 
@@ -265,7 +265,7 @@ export async function updateTableSettingsAction(
     } catch {
       return {
         ok: false,
-        message: t("La portada no ha querido colaborar. Prueba otra imagen.", "That cover wouldn't cooperate. Try another image.")
+        message: t("No se ha podido procesar la portada. Prueba con otra imagen.", "Couldn't process the cover. Try another image.")
       };
     }
     designPath = `${owned.user.id}/${randomUUID()}.${preparedDesign.extension}`;
@@ -377,7 +377,7 @@ function getRowValues(formData: FormData, table: Table, t: Translator) {
       position !== null &&
       position !== 1
     ) {
-      return { error: t("En WtA una fila gana o no gana. No hay más.", "In winner-takes-all, an entry wins or it doesn't.") } as const;
+      return { error: t("En «Winner takes all» un registro gana o no gana.", "In winner-takes-all, an entry either wins or it doesn't.") } as const;
     }
   }
 
@@ -457,7 +457,7 @@ export async function addRowAction(formData: FormData): Promise<ActionResult> {
 
   const files = evidenceFiles(formData);
   if (files.length > MAX_EVIDENCE_FILES) {
-    return { ok: false, message: t("Máximo 3 pruebas por registro. No es un juicio.", "Max 3 photos per entry. It's not a trial.") };
+    return { ok: false, message: t("Máximo 3 fotos por registro.", "3 photos max per entry.") };
   }
   const uploaded = await uploadEvidenceFiles(ctx, files, t, locale === "en");
   if ("error" in uploaded) return { ok: false, message: uploaded.error };
@@ -521,7 +521,7 @@ export async function updateRowAction(
     .filter((path) => existingRow.evidence_paths.includes(path));
   const files = evidenceFiles(formData);
   if (retainedPaths.length + files.length > MAX_EVIDENCE_FILES) {
-    return { ok: false, message: t("Máximo 3 pruebas por registro. No es un juicio.", "Max 3 photos per entry. It's not a trial.") };
+    return { ok: false, message: t("Máximo 3 fotos por registro.", "3 photos max per entry.") };
   }
   const uploaded = await uploadEvidenceFiles(ctx, files, t, locale === "en");
   if ("error" in uploaded) return { ok: false, message: uploaded.error };

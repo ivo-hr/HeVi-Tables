@@ -88,8 +88,8 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
         <div className="section-heading">
           <span className="step-number">01</span>
           <div>
-            <h2>{t("Dale una portada", "Give it a cover")}</h2>
-            <p>{t("Dibújala o sube una foto. Nadie espera arte.", "Draw one or upload a photo. Nobody expects art.")}</p>
+            <h2>{t("Portada", "Cover")}</h2>
+            <p>{t("Dibuja algo o sube una foto.", "Draw something or upload a photo.")}</p>
           </div>
         </div>
         <TableCoverEditor ref={coverRef} required />
@@ -99,8 +99,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
         <div className="section-heading">
           <span className="step-number">02</span>
           <div>
-            <h2>{t("Define las reglas", "Set the rules")}</h2>
-            <p>{t("Lo justo para discutir después.", "Just enough to argue about later.")}</p>
+            <h2>{t("Reglas", "Rules")}</h2>
           </div>
         </div>
         <label className="field">
@@ -124,10 +123,10 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <textarea
             name="description"
             maxLength={280}
-            placeholder={t("Qué se juega y por qué acabaréis discutiendo.", "What's at stake and why you'll end up arguing.")}
+            placeholder={t("Qué se apuesta y cómo se gana.", "What's being bet on and how to win.")}
             rows={3}
           />
-          <small className="field-help">{t("280 caracteres. No es una novela.", "280 characters. Not a novel.")}</small>
+          <small className="field-help">{t("Máximo 280 caracteres.", "280 characters max.")}</small>
         </label>
         <div className="field">
           <span>{t("Sistema de puntos", "Scoring system")}</span>
@@ -152,13 +151,13 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <SelectField
             name="infoFormat"
             value={infoFormat}
-            options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro. Comparable, a ser posible.", "One number per entry. Comparable, ideally.") }))}
+            options={infoFormatOptions.map((option) => ({ ...option, label: option.value === "text" ? t("Texto", "Text") : t("Número", "Number"), description: option.value === "text" ? t("Una nota breve por registro.", "A short note per entry.") : t("Un número por registro.", "One number per entry.") }))}
             onValueChange={(value) => setInfoFormat(value as EntryInfoFormat)}
             ariaLabel={t("Formato de información", "Information format")}
           />
           <small className="field-help">
             <CircleHelp size={14} />
-            {t("Con el primer registro ya no hay vuelta atrás.", "Locked once the first entry lands.")}
+            {t("No se puede cambiar después del primer registro.", "Can't be changed after the first entry.")}
           </small>
         </div>
         {infoFormat === "number" ? (
@@ -202,7 +201,7 @@ export function CreateTableForm({ groupId }: { groupId: string }) {
           <input name="scheduledCloseDate" type="date" />
           <small className="field-help">
             <CircleHelp size={14} />
-            {t("Orientativa. Se puede cambiar.", "Just a guide. You can change it.")}
+            {t("Opcional. No cierra la tabla sola.", "Optional. It doesn't close the table by itself.")}
           </small>
         </label>
         {state.message ? (

@@ -117,7 +117,7 @@ export function EvidencePicker({
       setError(null);
     } catch {
       next.forEach(releaseEvidence);
-      setError(t("Una de las imágenes no ha querido colaborar.", "One of the images wouldn't cooperate."));
+      setError(t("No se ha podido procesar una de las imágenes.", "Couldn't process one of the images."));
     }
   };
 
@@ -143,7 +143,7 @@ export function EvidencePicker({
   return (
     <fieldset className="evidence-picker">
       <legend>{t("Evidencias", "Evidence")}</legend>
-      <p>{t("Hasta 3 fotos. Que se vea el delito.", "Up to 3 photos. Make sure the crime is visible.")}</p>
+      <p>{t("Hasta 3 fotos.", "Up to 3 photos.")}</p>
       {retained.map((item) => (
         <input key={item.path} type="hidden" name="existing_evidence_paths" value={item.path} />
       ))}
@@ -214,7 +214,7 @@ export function EvidencePicker({
         <ImageCropEditor
           source={editingItem.source}
           eyebrow={t("Evidencia", "Evidence")}
-          title={t("Encuadra lo que demuestra la jugada", "Frame the proof")}
+          title={t("Recorta la foto", "Crop the photo")}
           onCancel={() => setEditingId(null)}
           onConfirm={(result) => applyEdit(editingItem, result)}
         />

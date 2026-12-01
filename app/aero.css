@@ -1309,6 +1309,14 @@ html[data-theme="dark"] .group-section-nav {
   font-size: clamp(2.2rem, 4.5vw, 3.6rem);
 }
 
+.auth-story .brand strong {
+  color: #fff;
+}
+
+.auth-story h1 em {
+  color: #f5c542;
+}
+
 .auth-tabs {
   border: 1px solid var(--glass-border);
   border-radius: 999px;

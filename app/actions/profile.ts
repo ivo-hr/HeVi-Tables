@@ -54,7 +54,7 @@ export async function updateProfileAction(
     } catch {
       return {
         ok: false,
-        message: t("Esa foto no ha querido colaborar. Prueba otra.", "That photo wouldn't cooperate. Try another.")
+        message: t("No se ha podido procesar esa foto. Prueba con otra.", "Couldn't process that photo. Try another one.")
       };
     }
 

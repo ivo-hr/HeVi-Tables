@@ -23,8 +23,8 @@ export function Leaderboard({ entries }: { entries: LeaderboardEntry[] }) {
     return (
       <div className="empty-ranking">
         <Crown size={35} />
-        <h3>{t("El podio está esperando", "The podium is waiting")}</h3>
-        <p>{t("Sin registros no hay nada que contar.", "No entries, nothing to count.")}</p>
+        <h3>{t("Aún no hay puntos", "No points yet")}</h3>
+        <p>{t("Aparecerán cuando alguien añada un registro.", "They'll show up once someone adds an entry.")}</p>
       </div>
     );
   }
@@ -106,7 +106,7 @@ export function Leaderboard({ entries }: { entries: LeaderboardEntry[] }) {
               <p className="leaderboard-activity">
                 {entry.last_activity_at
                   ? `${t("Último movimiento", "Last activity")}: ${date(entry.last_activity_at, { day: "numeric", month: "short" })}`
-                  : t("Ni un movimiento. Sospechoso.", "Not a single move. Suspicious.")}
+                  : t("Sin actividad", "No activity")}
                 {entry.provisional_points
                   ? ` · ${formatPoints(entry.provisional_points, locale)} ${t("puntos siguen en juego.", "points remain in play.")}`
                   : ""}

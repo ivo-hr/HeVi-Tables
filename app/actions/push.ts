@@ -31,7 +31,7 @@ export async function savePushSubscriptionAction(
     userAgent: String(formData.get("userAgent") ?? "")
   });
   if (!parsed.success) {
-    return { ok: false, message: t("Suscripción no válida. Cosas del navegador.", "Invalid subscription. Blame the browser.") };
+    return { ok: false, message: t("El navegador ha devuelto una suscripción no válida.", "The browser returned an invalid subscription.") };
   }
 
   const { supabase, user } = await requireUser();
