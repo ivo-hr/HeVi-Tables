@@ -34,7 +34,7 @@ export default async function LoginPage() {
             <br />
             <em>{t("«yo no dije eso».", "“I never said that.”")}</em>
           </h1>
-          <p>{t("Apuestas entre amigos, apuntadas y con ránking.", "Bets between friends, written down, with a leaderboard.")}</p>
+          <p>{t("Apuestas entre amigos, apuntadas y con ranking.", "Bets between friends, written down, with a leaderboard.")}</p>
         </div>
       </section>
       <section className="auth-access">

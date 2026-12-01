@@ -73,11 +73,19 @@ function Participants({
   disabled?: boolean;
 }) {
   const { t } = useLanguage();
+  // People who deleted their account can't be picked again, but an entry
+  // they were already in keeps them.
+  const deletedSelected = profiles.filter(
+    (profile) => profile.deleted_at && selected.includes(profile.id)
+  );
   return (
     <fieldset className="participants" disabled={disabled}>
       <legend>{t("Participantes", "Participants")}</legend>
+      {deletedSelected.map((profile) => (
+        <input key={profile.id} type="hidden" name="user_ids" value={profile.id} />
+      ))}
       <div className="participant-grid">
-        {profiles.map((profile) => (
+        {profiles.filter((profile) => !profile.deleted_at).map((profile) => (
           <label className="participant-option" key={profile.id}>
             <input
               type="checkbox"
@@ -261,7 +269,7 @@ function EditableRowForm({
             className="danger-button"
             disabled={pending}
             onClick={() => {
-              if (!window.confirm(t("¿Eliminar esta fila?", "Delete this entry?"))) return;
+              if (!window.confirm(t("¿Eliminar este registro?", "Delete this entry?"))) return;
               const formData = new FormData();
               formData.set("row_id", row.id);
               formData.set("table_id", table.id);
@@ -289,10 +297,20 @@ function EditableRowForm({
           ) : (
             <Save size={17} />
           )}
-          {pending ? t("Guardando…", "Saving…") : isNew ? t("Añadir fila", "Add entry") : t("Guardar cambios", "Save changes")}
+          {pending ? t("Guardando…", "Saving…") : isNew ? t("Añadir registro", "Add entry") : t("Guardar cambios", "Save changes")}
         </button>
       </div>
     </form>
+  );
+}
+
+function ProfileName({ profile }: { profile: Profile }) {
+  const { t } = useLanguage();
+  if (!profile.deleted_at) return <>{profile.username}</>;
+  return (
+    <s className="deleted-name" title={t("Cuenta eliminada", "Deleted account")}>
+      {profile.username}
+    </s>
   );
 }
 
@@ -421,7 +439,7 @@ function RowDetailView({
             {rowProfiles.map((profile) => (
               <div className="row-detail-member" key={profile.id}>
                 <Avatar name={profile.username} src={profile.avatar_url} size="md" />
-                <strong>{profile.username}</strong>
+                <ProfileName profile={profile} />
               </div>
             ))}
           </div>
@@ -510,7 +528,14 @@ function RowSummary({
           ))}
         </span>
         <span>
-          <strong>{rowProfiles.map((profile) => profile.username).join(" + ")}</strong>
+          <strong>
+            {rowProfiles.map((profile, position) => (
+              <span key={profile.id}>
+                {position ? " + " : null}
+                <ProfileName profile={profile} />
+              </span>
+            ))}
+          </strong>
           <small>
             {table.info_format === "number"
               ? formatNumericValue(row.numeric_value, locale, t("Sin cantidad", "No quantity"))

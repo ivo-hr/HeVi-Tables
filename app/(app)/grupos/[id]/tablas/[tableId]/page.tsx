@@ -78,6 +78,12 @@ export default async function TablePage({ params }: TablePageProps) {
     : { data: [], error: null };
   const table = tableResult.data;
   const rows = rowsResult.data ?? [];
+  const formerIds = [...new Set(rows.flatMap((row) => row.user_ids))].filter(
+    (userId) => !memberIds.includes(userId)
+  );
+  const formerResult = formerIds.length
+    ? await supabase.from("perfiles").select("*").in("id", formerIds)
+    : { data: [], error: null };
   const evidencePaths = rows.flatMap((row) => row.evidence_paths);
   const evidenceResult = evidencePaths.length
     ? await supabase.storage
@@ -89,7 +95,7 @@ export default async function TablePage({ params }: TablePageProps) {
       item.signedUrl ? [[item.path, item.signedUrl]] : []
     )
   );
-  const profiles = profilesResult.data ?? [];
+  const profiles = [...(profilesResult.data ?? []), ...(formerResult.data ?? [])];
   const isMember = memberIds.includes(user.id);
   const isCreator = table.creator_id === user.id;
   const editable = isMember && !table.closed;
@@ -169,7 +175,7 @@ export default async function TablePage({ params }: TablePageProps) {
           ) : null}
         </div>
         {rowsResult.error || membershipsResult.error || profilesResult.error || evidenceResult.error ? (
-          <p className="form-message error">{t("No se pudieron cargar las filas.", "Couldn't load the entries.")}</p>
+          <p className="form-message error">{t("No se han podido cargar los registros.", "Couldn't load the entries.")}</p>
         ) : (
           <RowEditor
             table={table}

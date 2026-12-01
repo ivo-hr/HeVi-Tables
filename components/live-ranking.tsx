@@ -114,7 +114,7 @@ export function RankingProvider({
       if (request !== requestRef.current) return;
 
       if (result.error) {
-        setError(t("No se pudo actualizar el ránking.", "Couldn't update the leaderboard."));
+        setError(t("No se pudo actualizar el ranking.", "Couldn't update the leaderboard."));
       } else {
         startTransition(() => {
           setEntries((result.data ?? []) as LeaderboardEntry[]);
@@ -323,12 +323,12 @@ export function LiveRanking({
           <span className="eyebrow">
             <Trophy size={14} /> {t("Clasificación del grupo", "Group standings")}
           </span>
-          <h2>{selectedTable?.name ?? t("Ránking general", "Overall leaderboard")}</h2>
+          <h2>{selectedTable?.name ?? t("Ranking general", "Overall leaderboard")}</h2>
         </div>
         <button
           type="button"
           className={hasHiddenFilters ? "filter-reveal-button active" : "filter-reveal-button"}
-          aria-label={filtersOpen ? t("Ocultar filtros del ránking", "Hide leaderboard filters") : t("Buscar y filtrar el ránking", "Search and filter the leaderboard")}
+          aria-label={filtersOpen ? t("Ocultar filtros del ranking", "Hide leaderboard filters") : t("Buscar y filtrar el ranking", "Search and filter the leaderboard")}
           aria-expanded={filtersOpen}
           onClick={() => setFiltersOpen((current) => !current)}
         >
@@ -336,7 +336,7 @@ export function LiveRanking({
           {hasHiddenFilters ? <span aria-hidden="true" /> : null}
         </button>
       </div>
-      <div className="period-tabs ranking-period-tabs" role="tablist" aria-label={t("Periodo del ránking", "Leaderboard period")}>
+      <div className="period-tabs ranking-period-tabs" role="tablist" aria-label={t("Periodo del ranking", "Leaderboard period")}>
         {PERIODS.map((item) => (
           <button
             key={item.value}
@@ -355,7 +355,7 @@ export function LiveRanking({
           {period !== "all" ? (
             <SelectField
               name="ranking_calendar_period"
-              ariaLabel={period === "week" ? t("Semana del ránking", "Leaderboard week") : t("Mes del ránking", "Leaderboard month")}
+              ariaLabel={period === "week" ? t("Semana del ranking", "Leaderboard week") : t("Mes del ranking", "Leaderboard month")}
               value={anchorDate}
               onValueChange={selectAnchorDate}
               options={calendarOptions}

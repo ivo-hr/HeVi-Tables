@@ -57,20 +57,20 @@ export function calculatePoints(
   }
 
   if (rows.length === 0) {
-    throw new RuleValidationError("La tabla necesita al menos una fila.");
+    throw new RuleValidationError("La tabla necesita al menos un registro.");
   }
 
   if (pointSystem === "WtA") {
     const winners = rows.filter((row) => row.position === 1);
     if (winners.length !== 1) {
-      throw new RuleValidationError("WtA necesita exactamente una fila ganadora.");
+      throw new RuleValidationError("En «Winner takes all» tiene que haber exactamente un registro ganador.");
     }
   }
 
   if (pointSystem === "Pod") {
     const positions = rows.map((row) => row.position);
     if (positions.some((position) => !position || position < 1)) {
-      throw new RuleValidationError("Todas las filas de Pod necesitan una posición.");
+      throw new RuleValidationError("En «Podio» todos los registros necesitan una posición.");
     }
     if (new Set(positions).size !== positions.length) {
       throw new RuleValidationError("Las posiciones del podio no pueden repetirse.");

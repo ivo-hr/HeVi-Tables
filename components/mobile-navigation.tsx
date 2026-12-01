@@ -32,7 +32,7 @@ export function MobileNavigation() {
   if (groupPath) {
     const tabs: Array<{ id: GroupTab; label: string; icon: typeof Layers3 }> = [
       { id: "tablas", label: t("Tablas", "Tables"), icon: Layers3 },
-      { id: "ranking", label: t("Ránking", "Leaderboard"), icon: Trophy },
+      { id: "ranking", label: t("Ranking", "Leaderboard"), icon: Trophy },
       { id: "info", label: t("Grupo", "Group"), icon: Info }
     ];
     // On a table page, "back" returns to the group; on the group, to home.

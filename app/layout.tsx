@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     locale === "en"
       ? "Bets between friends, written down, with a leaderboard."
-      : "Apuestas entre amigos, apuntadas y con ránking.";
+      : "Apuestas entre amigos, apuntadas y con ranking.";
   return {
     metadataBase: siteUrl(),
     title: {
@@ -85,7 +85,22 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getAppLocale();
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${nunito.variable} ${fredoka.variable}`}>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${nunito.variable} ${fredoka.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Match the system theme before first paint (login included); the
+            signed-in app then applies the profile's saved preference. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(!document.documentElement.dataset.theme){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}}catch(e){}"
+          }}
+        />
+      </head>
       <body>
         <LanguageProvider locale={locale}>
           {children}
