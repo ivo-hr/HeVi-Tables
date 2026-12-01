@@ -11,11 +11,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Entrar", "Sign in") };
 }
 
-export default async function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{ next?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { t } = await getServerTranslator();
   if (!isSupabaseConfigured()) {
     return <ConfigurationNeeded />;
   }
+  const { next } = await searchParams;
+  const invited = typeof next === "string" && next.startsWith("/unirse/");
 
   return (
     <main className="auth-page">
@@ -40,6 +46,14 @@ export default async function LoginPage() {
       <section className="auth-access">
         <div className="auth-access-heading">
           <h2>{t("Entra", "Sign in")}</h2>
+          {invited ? (
+            <p className="auth-invite-note">
+              {t(
+                "Te han invitado a un grupo. Entra o crea una cuenta y te lo enseñamos.",
+                "You've been invited to a group. Sign in or create an account to see it."
+              )}
+            </p>
+          ) : null}
         </div>
         <Suspense fallback={<div className="auth-panel skeleton-panel" />}>
           <AuthForm />

@@ -190,6 +190,7 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
             <div className="group-info-panel">
               <InviteCode
                 code={group.invite_code}
+                groupName={group.name}
                 groupId={group.id}
                 canRotate={currentMembership?.role === "owner"}
               />

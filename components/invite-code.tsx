@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Copy, LoaderCircle, RefreshCw } from "lucide-react";
+import { Check, Copy, LoaderCircle, RefreshCw, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { rotateInviteCodeAction } from "@/app/actions/groups";
@@ -10,11 +10,12 @@ import { useLanguage } from "@/components/language-provider";
 
 type InviteCodeProps = {
   code: string;
+  groupName: string;
   groupId: string;
   canRotate: boolean;
 };
 
-export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
+export function InviteCode({ code, groupName, groupId, canRotate }: InviteCodeProps) {
   const { t } = useLanguage();
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -22,13 +23,38 @@ export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
   const [pending, startTransition] = useTransition();
   useBlockingPending(pending);
 
+  // Opening /unirse/<code> shows the group and asks before joining; people
+  // without an account sign up first and land back on that popup.
+  const shareInvite = async () => {
+    const url = new URL(`/unirse/${code}`, window.location.origin).toString();
+    const text = t(`Únete a «${groupName}» en Tablazo`, `Join “${groupName}” on Tablazo`);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Tablazo", text, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage(t("Enlace copiado. Pégalo donde quieras.", "Link copied. Paste it anywhere."));
+    } catch {
+      setMessage(url);
+    }
+  };
+
   return (
     <aside className="invite-card">
       <div>
-        <span className="eyebrow">{t("Invitar", "Invite")}</span>
-        <h2>{t("Código del grupo", "Group code")}</h2>
-        <p>{t("Cualquiera con este código puede unirse al grupo.", "Anyone with this code can join the group.")}</p>
+        <h2>{t("Invitar a gente", "Invite people")}</h2>
+        <p>{t("Quien abra el enlace verá el grupo y podrá unirse.", "Whoever opens the link sees the group and can join.")}</p>
       </div>
+      <button type="button" className="primary-button invite-share-button" onClick={shareInvite}>
+        <Share2 size={18} />
+        {t("Enviar invitación", "Send invite")}
+      </button>
+      <span className="invite-code-label">{t("O pasa el código:", "Or share the code:")}</span>
       <div className="invite-code-row">
         <code>{code}</code>
         <button

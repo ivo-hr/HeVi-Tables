@@ -119,6 +119,17 @@ export type PushSubscriptionRecord = {
   updated_at: string;
 };
 
+export type InvitePreview = {
+  group_id: string;
+  name: string;
+  mark: string;
+  is_member: boolean;
+  member_count: number;
+  table_count: number;
+  open_table_count: number;
+  members: Array<{ username: string; avatar_url: string | null; owner: boolean }>;
+};
+
 export type ActionResult = {
   ok: boolean;
   message?: string;
@@ -360,6 +371,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      preview_group_by_code: {
+        Args: { p_code: string };
+        Returns: Json;
+      };
       delete_my_account: {
         Args: Record<string, never>;
         Returns: undefined;
