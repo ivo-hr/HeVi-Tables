@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { updateLanguageAction } from "@/app/actions/preferences";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import type { ActionResult } from "@/lib/types";
 import type { AppLocale } from "@/lib/i18n";
@@ -20,6 +21,7 @@ export function LanguageSettings() {
   const [selected, setSelected] = useState(locale);
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   const save = (nextLocale: AppLocale) => {
     setSelected(nextLocale);

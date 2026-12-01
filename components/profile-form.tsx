@@ -5,6 +5,7 @@ import { LoaderCircle, Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { updateProfileAction } from "@/app/actions/profile";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { Avatar } from "@/components/avatar";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { useLanguage } from "@/components/language-provider";
@@ -17,6 +18,7 @@ export function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved?: 
   const [state, setState] = useState(INITIAL_ACTION_RESULT);
   const [avatar, setAvatar] = useState<File | null>(null);
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   return (
     <form

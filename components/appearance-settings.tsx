@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { LoaderCircle, Monitor, Moon, Save, Sun } from "lucide-react";
 
 import { updateAppearanceAction } from "@/app/actions/preferences";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { applyAppearance } from "@/components/theme-controller";
 import type {
@@ -43,6 +44,7 @@ export function AppearanceSettings({
   const [accent, setAccent] = useState(initialAccent);
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   const preview = (nextTheme: ThemePreference, nextAccent: AccentColor) => {
     setTheme(nextTheme);

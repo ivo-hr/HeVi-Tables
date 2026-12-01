@@ -5,6 +5,7 @@ import { CalendarClock, Ellipsis, ImagePlus, LoaderCircle, Save } from "lucide-r
 import { useRouter } from "next/navigation";
 
 import { updateTableSettingsAction } from "@/app/actions/tables";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { CloseTableButton } from "@/components/row-editor";
 import { Sheet } from "@/components/sheet";
@@ -54,6 +55,7 @@ export function TableSettingsForm({ table, hasRows }: TableSettingsFormProps) {
     table.number_sort_order ?? "desc"
   );
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
   const [open, setOpen] = useState(false);
 
   return (

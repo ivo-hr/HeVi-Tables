@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Check, LoaderCircle, Pencil } from "lucide-react";
 
 import { updateGroupIdentityAction } from "@/app/actions/groups";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { groupMarkLength, truncateGroupMark } from "@/lib/group-mark";
 import type { ActionResult } from "@/lib/types";
@@ -22,6 +23,7 @@ export function GroupIdentitySettings({
   const [savedMark, setSavedMark] = useState(initialMark);
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   return (
     <div className="group-mark-owner">

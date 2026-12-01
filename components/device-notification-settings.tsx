@@ -7,6 +7,7 @@ import {
   deletePushSubscriptionAction,
   savePushSubscriptionAction
 } from "@/app/actions/push";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import {
   DEVICE_NOTIFICATIONS_KEY,
@@ -33,6 +34,7 @@ export function DeviceNotificationSettings() {
   const [backgroundReady, setBackgroundReady] = useState(false);
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   useEffect(() => {
     const available = supportsDeviceNotifications();

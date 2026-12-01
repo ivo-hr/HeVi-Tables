@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/client";
@@ -25,6 +26,7 @@ export function AuthForm() {
   const [message, setMessage] = useState<string | undefined>(authError ?? undefined);
   const [isError, setIsError] = useState(Boolean(authError));
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
   const callbackUrl = () => {
     const url = new URL("/auth/callback", window.location.origin);
     url.searchParams.set("locale", locale);

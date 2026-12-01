@@ -28,6 +28,7 @@ import {
   deleteRowAction,
   updateRowAction
 } from "@/app/actions/tables";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { Avatar } from "@/components/avatar";
 import { useLanguage } from "@/components/language-provider";
 import { Sheet } from "@/components/sheet";
@@ -191,6 +192,7 @@ function EditableRowForm({
   const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
   const [evidenceResetKey, setEvidenceResetKey] = useState(0);
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
   const isNew = !row;
 
   const runAction = (formData: FormData) => {
@@ -622,6 +624,7 @@ export function CloseTableButton({ table }: { table: Pick<Table, "id"> }) {
   const router = useRouter();
   const [state, setState] = useState<ActionResult>({ ok: false });
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   return (
     <div className="close-block">

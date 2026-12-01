@@ -5,6 +5,7 @@ import { Check, Copy, LoaderCircle, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { rotateInviteCodeAction } from "@/app/actions/groups";
+import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 
 type InviteCodeProps = {
@@ -19,6 +20,7 @@ export function InviteCode({ code, groupId, canRotate }: InviteCodeProps) {
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<string>();
   const [pending, startTransition] = useTransition();
+  useBlockingPending(pending);
 
   return (
     <aside className="invite-card">

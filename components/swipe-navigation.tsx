@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import { beginNavigation } from "@/lib/busy";
 import { GROUP_TABS, groupTabFromHash, selectGroupTab } from "@/lib/group-tabs";
 
 /** Screens of the home bottom bar, in the order they appear. */
@@ -108,6 +109,7 @@ export function SwipeNavigation() {
       const next = HOME_SCREENS[index + step];
       if (!next) return;
       pending.current = step > 0 ? "next" : "prev";
+      beginNavigation();
       router.push(next);
     };
 
