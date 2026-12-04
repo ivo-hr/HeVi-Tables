@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { formatDate, pointSystemLabel } from "@/lib/format";
 import { stableToneClass } from "@/lib/presentation";
+import { isResizableStorageImage } from "@/lib/storage-image";
 import type { Table } from "@/lib/types";
 
 export function TableCard({
@@ -26,8 +27,8 @@ export function TableCard({
             src={table.design_url}
             alt=""
             fill
-            sizes="(max-width: 700px) 80vw, 280px"
-            unoptimized
+            sizes="(max-width: 700px) 50vw, 280px"
+            unoptimized={!isResizableStorageImage(table.design_url)}
           />
         ) : (
           <span aria-hidden="true">{table.name.slice(0, 1)}</span>

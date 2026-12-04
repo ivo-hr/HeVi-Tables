@@ -30,9 +30,36 @@ const securityHeaders = [
   }
 ];
 
+function storageImagePattern() {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+    return {
+      pattern: new URL(`${url.origin}/storage/v1/object/public/**`),
+      isLocal: ["127.0.0.1", "localhost"].includes(url.hostname)
+    };
+  } catch {
+    return null;
+  }
+}
+
+const storageImages = storageImagePattern();
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Avatars and covers are resized to thumbnail size (Netlify Image CDN in
+  // production) instead of shipping the 512 px original. Only this project's
+  // public Storage is allowed; see lib/storage-image.ts.
+  images: {
+    remotePatterns: storageImages ? [storageImages.pattern] : [],
+    // Only the sizes the app actually shows, so few variants get generated.
+    imageSizes: [48, 64, 96, 128, 256, 384],
+    deviceSizes: [640, 828, 1080],
+    // Every upload gets a new file name, so a resized copy never goes stale.
+    minimumCacheTTL: 31 * 24 * 60 * 60,
+    // Local development serves Storage from 127.0.0.1.
+    dangerouslyAllowLocalIP: storageImages?.isLocal ?? false
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "5mb"

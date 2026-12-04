@@ -25,7 +25,7 @@ import {
   EMPTY_NOTIFICATION_COPY_EN,
   stableVariant
 } from "@/lib/presentation";
-import { createClient } from "@/lib/supabase/client";
+import { loadBrowserClient, whenIdle } from "@/lib/supabase/lazy-client";
 import type { Notification, NotificationKind } from "@/lib/types";
 
 const icons: Record<NotificationKind, typeof Bell> = {
@@ -72,29 +72,40 @@ export function NotificationsProvider({
   }, [initialNotifications]);
 
   useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notificaciones",
-          filter: `user_id=eq.${userId}`
-        },
-        (payload) => {
-          const notification = payload.new as Notification;
-          void showDeviceNotification(notification);
-          setNotifications((current) =>
-            [notification, ...current.filter((item) => item.id !== notification.id)].slice(0, 30)
-          );
-        }
-      )
-      .subscribe();
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    // Subscribe once the page is idle, so the Supabase client loads after
+    // the first paint instead of with it.
+    const cancelIdle = whenIdle(() => {
+      void loadBrowserClient().then((supabase) => {
+        if (cancelled) return;
+        const channel = supabase
+          .channel(`notifications:${userId}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "notificaciones",
+              filter: `user_id=eq.${userId}`
+            },
+            (payload) => {
+              const notification = payload.new as Notification;
+              void showDeviceNotification(notification);
+              setNotifications((current) =>
+                [notification, ...current.filter((item) => item.id !== notification.id)].slice(0, 30)
+              );
+            }
+          )
+          .subscribe();
+        stop = () => void supabase.removeChannel(channel);
+      });
+    });
 
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      cancelIdle();
+      stop?.();
     };
   }, [userId]);
 

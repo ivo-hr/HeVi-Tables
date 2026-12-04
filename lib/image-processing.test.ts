@@ -29,7 +29,7 @@ describe("prepareStoredImage", () => {
     expect(result.data.byteLength).toBeLessThanOrEqual(MAX_IMAGE_OUTPUT_BYTES);
   });
 
-  it("keeps the aspect ratio and fits inside 512×512", async () => {
+  it("crops wide images to a 512×512 square", async () => {
     const source = await sharp({
       create: {
         width: 1400,
@@ -45,11 +45,11 @@ describe("prepareStoredImage", () => {
     const result = await prepareStoredImage(file);
 
     expect(result.width).toBe(MAX_IMAGE_DIMENSION);
-    expect(result.height).toBe(MAX_IMAGE_DIMENSION / 2);
+    expect(result.height).toBe(MAX_IMAGE_DIMENSION);
     expect(result.data.byteLength).toBeLessThanOrEqual(MAX_IMAGE_OUTPUT_BYTES);
   });
 
-  it("does not enlarge small images", async () => {
+  it("crops small images to a square without enlarging them", async () => {
     const source = await sharp({
       create: { width: 200, height: 300, channels: 3, background: { r: 1, g: 2, b: 3 } }
     })
@@ -60,18 +60,18 @@ describe("prepareStoredImage", () => {
     );
 
     expect(result.width).toBe(200);
-    expect(result.height).toBe(300);
+    expect(result.height).toBe(200);
   });
 
-  it("crops profile photos to a square", async () => {
+  it("crops EXIF-rotated photos to a square", async () => {
     const source = await sharp({
-      create: { width: 1400, height: 700, channels: 3, background: { r: 9, g: 9, b: 9 } }
+      create: { width: 900, height: 600, channels: 3, background: { r: 9, g: 9, b: 9 } }
     })
-      .png()
+      .withMetadata({ orientation: 6 })
+      .jpeg()
       .toBuffer();
     const result = await prepareStoredImage(
-      new File([source], "avatar.png", { type: "image/png" }),
-      { square: true }
+      new File([source], "rotada.jpg", { type: "image/jpeg" })
     );
 
     expect(result.width).toBe(MAX_IMAGE_DIMENSION);

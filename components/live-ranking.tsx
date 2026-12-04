@@ -28,8 +28,13 @@ import {
   calendarPeriodOptions,
   currentCalendarPeriodKey
 } from "@/lib/calendar-periods";
+import { groupTabFromHash } from "@/lib/group-tabs";
 import { userRankingPosition } from "@/lib/ranking";
-import { createClient } from "@/lib/supabase/client";
+import {
+  loadBrowserClient,
+  whenIdle,
+  type BrowserClient
+} from "@/lib/supabase/lazy-client";
 import type { LeaderboardEntry } from "@/lib/types";
 
 export type RankingPeriod = "week" | "month" | "all";
@@ -55,6 +60,19 @@ type RankingContextValue = {
 
 const RankingContext = createContext<RankingContextValue | null>(null);
 
+// Realtime accepts at most 100 values in an `in` filter.
+const MAX_FILTER_IDS = 100;
+// Off the leaderboard tab only the header chip shows the ranking, so bursts
+// of changes are folded into one recalculation.
+const FAST_REFRESH_MS = 140;
+const BACKGROUND_REFRESH_MS = 3000;
+let channelSequence = 0;
+
+function rowTableId(payload: { new: unknown; old: unknown }) {
+  const record = (payload.new ?? payload.old) as { table_id?: unknown } | null;
+  return typeof record?.table_id === "string" ? record.table_id : null;
+}
+
 function useRanking() {
   const value = useContext(RankingContext);
   if (!value) throw new Error("Ranking components require RankingProvider.");
@@ -63,6 +81,7 @@ function useRanking() {
 
 export function RankingProvider({
   groupId,
+  tableIds,
   initialEntries,
   initialPeriod,
   initialTableId,
@@ -71,6 +90,8 @@ export function RankingProvider({
   children
 }: {
   groupId: string;
+  /** The group's tables, so the live feed only carries this group's entries. */
+  tableIds: string[];
   initialEntries: LeaderboardEntry[];
   initialPeriod: RankingPeriod;
   initialTableId: string | null;
@@ -79,7 +100,6 @@ export function RankingProvider({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
-  const supabase = useMemo(() => createClient(), []);
   const [entries, setEntries] = useState(initialEntries);
   const [period, setPeriod] = useState(initialPeriod);
   const [tableId, setTableId] = useState(initialTableId ?? "");
@@ -105,6 +125,7 @@ export function RankingProvider({
     ) => {
       const request = ++requestRef.current;
       setRefreshing(true);
+      const supabase = await loadBrowserClient();
       const result = await supabase.rpc("get_group_leaderboard", {
         p_group_id: groupId,
         p_period: nextPeriod,
@@ -124,7 +145,7 @@ export function RankingProvider({
       }
       setRefreshing(false);
     },
-    [groupId, supabase, t]
+    [groupId, t]
   );
 
   const updateUrl = useCallback((
@@ -160,19 +181,112 @@ export function RankingProvider({
     [loadRanking, updateUrl]
   );
 
+  // Tables created or deleted while the page is open, so their entries are
+  // followed without a reload.
+  const tableIdsKey = tableIds.join(",");
+  const [liveTableIds, setLiveTableIds] = useState(tableIds);
+  useEffect(() => {
+    setLiveTableIds(tableIdsKey ? tableIdsKey.split(",") : []);
+  }, [tableIdsKey]);
+  const liveTableIdsKey = [...liveTableIds].sort().join(",");
+
+  // A change marks the ranking stale. It is recalculated straight away on the
+  // leaderboard tab, a little later on the other tabs (only the header chip
+  // shows it), and not at all while the browser tab is hidden: it catches up
+  // when the page is visible again.
+  const scheduleRefreshRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     let refreshTimer: number | undefined;
-    const scheduleRefresh = () => {
+    let timerDelay = 0;
+    let stale = false;
+    const onLeaderboardTab = () =>
+      groupTabFromHash(window.location.hash) === "ranking";
+
+    const flush = () => {
+      if (!stale || document.visibilityState !== "visible") return;
+      const delay = onLeaderboardTab() ? FAST_REFRESH_MS : BACKGROUND_REFRESH_MS;
+      // Don't push back a refresh that is already due sooner.
+      if (refreshTimer !== undefined && timerDelay <= delay) return;
       window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => void loadRanking(), 140);
+      timerDelay = delay;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = undefined;
+        stale = false;
+        void loadRanking();
+      }, delay);
     };
-    const channel = supabase
-      .channel(`live-ranking:${groupId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "tabla_filas" },
-        scheduleRefresh
-      )
+
+    scheduleRefreshRef.current = () => {
+      stale = true;
+      flush();
+    };
+
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("hashchange", flush);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      scheduleRefreshRef.current = () => undefined;
+      document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("hashchange", flush);
+    };
+  }, [loadRanking]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    // The live feed starts once the page is idle; see lazy-client.ts.
+    const cancelIdle = whenIdle(() => {
+      void loadBrowserClient().then((supabase) => {
+        if (cancelled) return;
+        const channel = subscribeToRanking(supabase);
+        stop = () => void supabase.removeChannel(channel);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      stop?.();
+    };
+  }, [groupId, liveTableIdsKey]);
+
+  function subscribeToRanking(supabase: BrowserClient) {
+    const ids = liveTableIdsKey ? liveTableIdsKey.split(",") : [];
+    const idSet = new Set(ids);
+    const scheduleRefresh = () => scheduleRefreshRef.current();
+    const channel = supabase.channel(
+      `live-ranking:${groupId}:${++channelSequence}`
+    );
+
+    if (ids.length) {
+      // Inserts and updates are filtered on the server to this group's
+      // tables. Past the filter's limit, everything arrives and is checked here.
+      const rowFilter =
+        ids.length <= MAX_FILTER_IDS ? `table_id=in.(${ids.join(",")})` : undefined;
+      const onRowChange = (payload: { new: unknown; old: unknown }) => {
+        const tableId = rowTableId(payload);
+        if (!tableId || idSet.has(tableId)) scheduleRefresh();
+      };
+      channel
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "tabla_filas", filter: rowFilter },
+          onRowChange
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "tabla_filas", filter: rowFilter },
+          onRowChange
+        )
+        // Delete events can't be filtered and, under RLS, only carry the row
+        // id, so any visible delete triggers a refresh. Deletes are rare.
+        .on(
+          "postgres_changes",
+          { event: "DELETE", schema: "public", table: "tabla_filas" },
+          scheduleRefresh
+        );
+    }
+
+    channel
       .on(
         "postgres_changes",
         {
@@ -181,7 +295,18 @@ export function RankingProvider({
           table: "tablas",
           filter: `group_id=eq.${groupId}`
         },
-        scheduleRefresh
+        (payload) => {
+          const added = (payload.new as { id?: unknown } | null)?.id;
+          const removed = (payload.old as { id?: unknown } | null)?.id;
+          if (payload.eventType === "INSERT" && typeof added === "string") {
+            setLiveTableIds((current) =>
+              current.includes(added) ? current : [...current, added]
+            );
+          } else if (payload.eventType === "DELETE" && typeof removed === "string") {
+            setLiveTableIds((current) => current.filter((id) => id !== removed));
+          }
+          scheduleRefresh();
+        }
       )
       .on(
         "postgres_changes",
@@ -195,11 +320,8 @@ export function RankingProvider({
       )
       .subscribe();
 
-    return () => {
-      window.clearTimeout(refreshTimer);
-      void supabase.removeChannel(channel);
-    };
-  }, [groupId, loadRanking, supabase]);
+    return channel;
+  }
 
   const value = useMemo<RankingContextValue>(
     () => ({

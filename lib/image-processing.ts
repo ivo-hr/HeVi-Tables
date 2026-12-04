@@ -1,5 +1,3 @@
-import sharp from "sharp";
-
 import {
   isAcceptedImageType,
   MAX_IMAGE_DIMENSION,
@@ -15,19 +13,12 @@ type StoredImage = {
   height: number;
 };
 
-type PrepareOptions = {
-  /** Crop to a centred square (profile photos). Everything else keeps its aspect ratio. */
-  square?: boolean;
-};
-
 /**
- * Re-encodes an upload as WebP no larger than 512×512. Non-square images keep
- * their aspect ratio and are scaled to fit inside that box.
+ * Re-encodes an upload as a square WebP no larger than 512×512. The browser
+ * already crops to 1:1; anything that arrives otherwise is centre-cropped, so
+ * every stored image is square. Small images are cropped but never enlarged.
  */
-export async function prepareStoredImage(
-  file: File,
-  { square = false }: PrepareOptions = {}
-): Promise<StoredImage> {
+export async function prepareStoredImage(file: File): Promise<StoredImage> {
   if (!isAcceptedImageType(file.type)) {
     throw new Error("La imagen debe ser JPG, PNG o WebP.");
   }
@@ -36,16 +27,23 @@ export async function prepareStoredImage(
   }
 
   const input = Buffer.from(await file.arrayBuffer());
-  const image = sharp(input, {
+  // Loaded here rather than at the top: this module is reachable from every
+  // page that uses a table action, and sharp's native binary would otherwise
+  // load on each cold start even when nothing is being uploaded.
+  const { default: sharp } = await import("sharp");
+  const source = sharp(input, {
     failOn: "error",
     limitInputPixels: 40_000_000
-  })
+  });
+  // EXIF rotation swaps width and height, which doesn't change the shorter side.
+  const { width = 0, height = 0 } = await source.metadata();
+  const side = Math.min(width, height, MAX_IMAGE_DIMENSION);
+  if (side < 1) {
+    throw new Error("No se pudo leer la imagen.");
+  }
+  const image = source
     .rotate()
-    .resize(MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION, {
-      fit: square ? "cover" : "inside",
-      position: "centre",
-      withoutEnlargement: true
-    });
+    .resize(side, side, { fit: "cover", position: "centre" });
 
   for (const quality of [72, 62, 52, 42, 32]) {
     const result = await image

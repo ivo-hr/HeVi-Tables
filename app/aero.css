@@ -2372,3 +2372,104 @@ input[type="date"]::-webkit-date-and-time-value {
     animation: busy-pulse 1.6s ease-in-out infinite !important;
   }
 }
+
+/* ── Page loading: skeleton + progress bar ─────────────────────── */
+/* Only opacity and transform animate, so phones keep it on the compositor. */
+.page-skeleton {
+  display: grid;
+  gap: 1rem;
+}
+
+.skeleton-line,
+.skeleton-card {
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  box-shadow: var(--puff);
+  animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeleton-line {
+  height: 2.4rem;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-title {
+  width: min(60%, 320px);
+}
+
+.skeleton-tabs {
+  height: 2.8rem;
+  border-radius: 999px;
+}
+
+.skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.skeleton-card {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-card:nth-child(2) { animation-delay: 120ms; }
+.skeleton-card:nth-child(3) { animation-delay: 240ms; }
+.skeleton-card:nth-child(4) { animation-delay: 360ms; }
+
+@media (min-width: 900px) {
+  .skeleton-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@keyframes skeleton-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.nav-progress {
+  position: fixed;
+  z-index: 210;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--green);
+  transform-origin: left center;
+  animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes nav-progress {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(0.92); }
+}
+
+/* ── Touch screens: no backdrop blur ────────────────────────────── */
+/* Blurring what sits behind fixed bars and list items is redrawn on every
+   scroll frame, which phones pay for in jank. The backdrop is static, so the
+   frosted panels read the same without it; the fixed bars and the dimmed
+   overlays just get a little more opaque so content behind stays out of the way. */
+@media (hover: none) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .topbar,
+  .mobile-nav {
+    background: var(--glass-solid);
+  }
+
+  .busy-overlay {
+    background: rgba(var(--surface-rgb), 0.72);
+  }
+
+  .sheet::backdrop {
+    background: rgba(15, 22, 17, 0.55);
+  }
+}

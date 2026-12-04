@@ -411,9 +411,11 @@ async function uploadEvidenceFiles(
   t: Translator,
   useFallback: boolean
 ) {
-  const uploaded: string[] = [];
-  try {
-    for (const file of files) {
+  // All files are processed and uploaded at once. Waiting for every one to
+  // settle (not just the first failure) lets the cleanup remove each file
+  // that did make it, keeping storage free of orphans.
+  const results = await Promise.allSettled(
+    files.map(async (file) => {
       const path = `${ctx.user.id}/${ctx.table.id}/${randomUUID()}.webp`;
       const image = await prepareEvidence(file);
       const { error } = await ctx.supabase.storage
@@ -424,20 +426,27 @@ async function uploadEvidenceFiles(
           upsert: false
         });
       if (error) throw new Error(error.message);
-      uploaded.push(path);
-    }
-    return { paths: uploaded } as const;
-  } catch (error) {
-    if (uploaded.length) {
-      await ctx.supabase.storage.from("tabla_evidencias").remove(uploaded);
-    }
-    return {
-      error:
-        error instanceof Error
-          ? safeMessage(error.message, t("No se pudieron subir las evidencias.", "Couldn't upload the evidence."), useFallback)
-          : t("No se pudieron subir las evidencias.", "Couldn't upload the evidence.")
-    } as const;
+      return path;
+    })
+  );
+  const uploaded = results.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : []
+  );
+  const failure = results.find(
+    (result): result is PromiseRejectedResult => result.status === "rejected"
+  );
+  if (!failure) return { paths: uploaded } as const;
+
+  if (uploaded.length) {
+    await ctx.supabase.storage.from("tabla_evidencias").remove(uploaded);
   }
+  const error: unknown = failure.reason;
+  return {
+    error:
+      error instanceof Error
+        ? safeMessage(error.message, t("No se pudieron subir las evidencias.", "Couldn't upload the evidence."), useFallback)
+        : t("No se pudieron subir las evidencias.", "Couldn't upload the evidence.")
+  } as const;
 }
 
 export async function addRowAction(formData: FormData): Promise<ActionResult> {

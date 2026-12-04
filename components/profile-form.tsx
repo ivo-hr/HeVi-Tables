@@ -45,7 +45,6 @@ export function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved?: 
           editorEyebrow={t("Foto de perfil", "Profile photo")}
           editorTitle={t("Recorta tu foto", "Crop your photo")}
           className="profile-image-upload"
-          aspect="square"
           onFileChange={setAvatar}
         />
       </div>

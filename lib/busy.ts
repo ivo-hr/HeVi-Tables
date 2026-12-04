@@ -1,7 +1,7 @@
 /**
- * App-wide "busy" state behind the blocking loading overlay.
- * Something is busy while a form action is pending or a navigation that
- * changes the page is under way.
+ * App-wide "busy" state. A pending form action blocks the screen with the
+ * loading overlay; a navigation that changes the page only shows a progress
+ * bar while the page's skeleton streams in.
  */
 type Listener = () => void;
 
@@ -26,6 +26,16 @@ export function subscribeBusy(listener: Listener) {
 
 export function isBusy() {
   return pendingCount > 0 || navigating;
+}
+
+/** A form action is running: input is blocked until it finishes. */
+export function isBlocking() {
+  return pendingCount > 0;
+}
+
+/** A page change is under way: shown as a progress bar, input stays free. */
+export function isNavigating() {
+  return navigating;
 }
 
 export function beginNavigation() {

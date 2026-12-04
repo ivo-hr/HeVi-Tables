@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { getServerTranslator } from "@/lib/i18n-server";
 import { requireUser } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
@@ -19,6 +17,7 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
     return { ok: false, message: t("No se pudieron marcar como leídas.", "Couldn't mark them as read.") };
   }
 
-  revalidatePath("/", "layout");
+  // No revalidatePath: the bell already shows them as read, and re-rendering
+  // the whole app for that cost a server round-trip on every open.
   return { ok: true };
 }

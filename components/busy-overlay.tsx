@@ -8,7 +8,8 @@ import {
   addPending,
   beginNavigation,
   endNavigation,
-  isBusy,
+  isBlocking,
+  isNavigating,
   isPageChangingLink,
   subscribeBusy
 } from "@/lib/busy";
@@ -37,13 +38,18 @@ export function BusySpinner({ label }: { label: string }) {
 }
 
 /**
- * Frosted full-screen overlay. It is a modal <dialog>, so it sits in the top
- * layer above open sheets and blocks every click and key until work ends.
+ * While a form action runs: a frosted full-screen overlay. It is a modal
+ * <dialog>, so it sits in the top layer above open sheets and blocks every
+ * click and key until the action ends.
+ * While a page changes: only a thin progress bar at the top. The page's
+ * loading skeleton covers the wait, and the app stays usable.
  */
 export function BusyOverlay() {
   const { t } = useLanguage();
-  const busy = useSyncExternalStore(subscribeBusy, isBusy, () => false);
+  const busy = useSyncExternalStore(subscribeBusy, isBlocking, () => false);
+  const navigating = useSyncExternalStore(subscribeBusy, isNavigating, () => false);
   const [visible, setVisible] = useState(false);
+  const [progressVisible, setProgressVisible] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -90,6 +96,15 @@ export function BusyOverlay() {
   }, [busy]);
 
   useEffect(() => {
+    if (!navigating) {
+      setProgressVisible(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setProgressVisible(true), SHOW_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [navigating]);
+
+  useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (visible && !dialog.open) dialog.showModal();
@@ -97,14 +112,19 @@ export function BusyOverlay() {
   }, [visible]);
 
   return (
-    <dialog
-      ref={ref}
-      className="busy-overlay"
-      aria-label={t("Cargando", "Loading")}
-      onCancel={(event) => event.preventDefault()}
-    >
-      {visible ? <BusySpinner label={t("Cargando…", "Loading…")} /> : null}
-    </dialog>
+    <>
+      {progressVisible && !visible ? (
+        <div className="nav-progress" role="progressbar" aria-label={t("Cargando", "Loading")} />
+      ) : null}
+      <dialog
+        ref={ref}
+        className="busy-overlay"
+        aria-label={t("Cargando", "Loading")}
+        onCancel={(event) => event.preventDefault()}
+      >
+        {visible ? <BusySpinner label={t("Cargando…", "Loading…")} /> : null}
+      </dialog>
+    </>
   );
 }
 

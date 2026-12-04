@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { CalendarClock, Ellipsis, ImagePlus, LoaderCircle, Save } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 import { updateTableSettingsAction } from "@/app/actions/tables";
@@ -9,10 +10,14 @@ import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { CloseTableButton } from "@/components/row-editor";
 import { Sheet } from "@/components/sheet";
-import {
-  TableCoverEditor,
-  type TableCoverEditorHandle
-} from "@/components/table-cover-editor";
+import type { TableCoverEditorHandle } from "@/components/table-cover-editor";
+
+// The drawing canvas and photo cropper live in a closed sheet; keep them out
+// of the table page's first load.
+const TableCoverEditor = dynamic(
+  () => import("@/components/table-cover-editor").then((mod) => mod.TableCoverEditor),
+  { ssr: false }
+);
 import { SelectField } from "@/components/select-field";
 import type {
   ActionResult,

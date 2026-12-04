@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { getServerTranslator } from "@/lib/i18n-server";
-import { buildNavGroups } from "@/lib/nav-groups";
+import { buildNavGroups, NAV_LIMIT } from "@/lib/nav-groups";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { requireUser } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -14,8 +14,9 @@ export default async function ProtectedLayout({
   }
 
   const { supabase, user } = await requireUser();
-  // RLS limits groups and tables to the ones this user belongs to.
-  const [profileResult, notificationsResult, groupsResult, tablesResult] = await Promise.all([
+  // RLS limits groups and tables to the ones this user belongs to. The menu
+  // only shows each group's newest tables, so only those are fetched.
+  const [profileResult, notificationsResult, groupsResult] = await Promise.all([
     supabase.from("perfiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("notificaciones")
@@ -23,14 +24,17 @@ export default async function ProtectedLayout({
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(30),
-    supabase.from("grupos").select("id, name, mark, created_at"),
     supabase
-      .from("tablas")
-      .select("id, name, group_id, closed, created_at")
-      .order("created_at", { ascending: false })
-      .limit(300)
+      .from("grupos")
+      .select("id, name, mark, created_at, tablas(id, name, group_id, closed, created_at)")
+      .order("created_at", { referencedTable: "tablas", ascending: false })
+      .limit(NAV_LIMIT, { referencedTable: "tablas" })
   ]);
-  const navGroups = buildNavGroups(groupsResult.data ?? [], tablesResult.data ?? []);
+  const groups = groupsResult.data ?? [];
+  const navGroups = buildNavGroups(
+    groups,
+    groups.flatMap((group) => group.tablas)
+  );
   const data = profileResult.data;
 
   const fallbackName =
