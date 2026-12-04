@@ -1,0 +1,46 @@
+name: keep-alive
+
+# Supabase's free plan pauses a project after a week without activity, which
+# would take the app offline during a quiet spell. This calls the database's
+# healthcheck() twice a week. It goes straight to Supabase, not through
+# Netlify, so it costs no Netlify credits.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL       the project URL, e.g. https://abcdefghijklmnop.supabase.co
+#   SUPABASE_ANON_KEY  the publishable (or legacy anon) key
+# Both are public values already shipped in the app; secrets just keep them
+# out of the repository.
+#
+# GitHub disables scheduled workflows after 60 days without commits; it sends
+# an email first, and the workflow can be re-enabled from the Actions tab.
+
+on:
+  schedule:
+    # Mondays and Thursdays at 07:17 UTC (off the hour, when GitHub's
+    # scheduler is less crowded).
+    - cron: "17 7 * * 1,4"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call healthcheck()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+          response=$(curl --silent --show-error --fail-with-body \
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            --request POST "${SUPABASE_URL%/}/rest/v1/rpc/healthcheck" \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}')
+          echo "Database time: $response"
