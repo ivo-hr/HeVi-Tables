@@ -20,6 +20,7 @@ import {
   Users,
   X
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -32,10 +33,7 @@ import { useBlockingPending } from "@/components/busy-overlay";
 import { Avatar } from "@/components/avatar";
 import { useLanguage } from "@/components/language-provider";
 import { Sheet } from "@/components/sheet";
-import {
-  EvidencePicker,
-  type EvidencePreview
-} from "@/components/evidence-picker";
+import type { EvidencePreview } from "@/components/evidence-picker";
 import { formatPoints } from "@/lib/format";
 import { stableToneClass } from "@/lib/presentation";
 import { calculateProvisionalPoints, sortByNumericValue } from "@/lib/rules";
@@ -45,6 +43,12 @@ import type {
   Table,
   TableRow
 } from "@/lib/types";
+
+// Only used inside the add/edit forms, which start closed.
+const EvidencePicker = dynamic(
+  () => import("@/components/evidence-picker").then((mod) => mod.EvidencePicker),
+  { ssr: false }
+);
 
 type RowEditorProps = {
   table: Table;

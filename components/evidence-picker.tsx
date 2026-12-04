@@ -2,16 +2,22 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, SlidersHorizontal, Trash2 } from "lucide-react";
+import dynamic from "next/dynamic";
 
-import {
-  createDefaultCroppedImage,
-  ImageCropEditor,
-  type ProcessedClientImage
-} from "@/components/image-crop-editor";
 import { useLanguage } from "@/components/language-provider";
 import {
   isAcceptedImageType
 } from "@/lib/image-constraints";
+import {
+  createDefaultCroppedImage,
+  type ProcessedClientImage
+} from "@/lib/image-crop";
+
+// Only needed once someone opens a photo to adjust it.
+const ImageCropEditor = dynamic(
+  () => import("@/components/image-crop-editor").then((mod) => mod.ImageCropEditor),
+  { ssr: false }
+);
 
 export type EvidencePreview = {
   path: string;

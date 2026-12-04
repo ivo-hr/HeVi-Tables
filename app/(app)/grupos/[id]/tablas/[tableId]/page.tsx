@@ -58,9 +58,10 @@ export default async function TablePage({ params }: TablePageProps) {
         .select("*")
         .eq("table_id", id)
         .order("created_at", { ascending: true }),
+      // Profiles come embedded, saving a second round-trip.
       supabase
         .from("grupo_miembros")
-        .select("user_id")
+        .select("user_id, perfil:perfiles(*)")
         .eq("group_id", groupId)
     ]);
 
@@ -68,34 +69,34 @@ export default async function TablePage({ params }: TablePageProps) {
     notFound();
   }
 
-  const memberIds = (membershipsResult.data ?? []).map((member) => member.user_id);
-  const profilesResult = memberIds.length
-    ? await supabase
-        .from("perfiles")
-        .select("*")
-        .in("id", memberIds)
-        .order("username", { ascending: true })
-    : { data: [], error: null };
+  const memberships = membershipsResult.data ?? [];
+  const memberIds = memberships.map((member) => member.user_id);
+  const memberProfiles = memberships
+    .flatMap((member) => (member.perfil ? [member.perfil] : []))
+    .sort((a, b) => a.username.localeCompare(b.username, locale));
   const table = tableResult.data;
   const rows = rowsResult.data ?? [];
   const formerIds = [...new Set(rows.flatMap((row) => row.user_ids))].filter(
     (userId) => !memberIds.includes(userId)
   );
-  const formerResult = formerIds.length
-    ? await supabase.from("perfiles").select("*").in("id", formerIds)
-    : { data: [], error: null };
   const evidencePaths = rows.flatMap((row) => row.evidence_paths);
-  const evidenceResult = evidencePaths.length
-    ? await supabase.storage
-        .from("tabla_evidencias")
-        .createSignedUrls(evidencePaths, 60 * 60)
-    : { data: [], error: null };
+  // Both depend only on the rows, so they run side by side.
+  const [formerResult, evidenceResult] = await Promise.all([
+    formerIds.length
+      ? supabase.from("perfiles").select("*").in("id", formerIds)
+      : Promise.resolve({ data: [], error: null }),
+    evidencePaths.length
+      ? supabase.storage
+          .from("tabla_evidencias")
+          .createSignedUrls(evidencePaths, 60 * 60)
+      : Promise.resolve({ data: [], error: null })
+  ]);
   const evidenceUrls = Object.fromEntries(
     (evidenceResult.data ?? []).flatMap((item) =>
       item.signedUrl ? [[item.path, item.signedUrl]] : []
     )
   );
-  const profiles = [...(profilesResult.data ?? []), ...(formerResult.data ?? [])];
+  const profiles = [...memberProfiles, ...(formerResult.data ?? [])];
   const isMember = memberIds.includes(user.id);
   const isCreator = table.creator_id === user.id;
   const editable = isMember && !table.closed;
@@ -113,7 +114,7 @@ export default async function TablePage({ params }: TablePageProps) {
               src={table.design_url}
               alt={`${t("Portada de", "Cover for")} ${table.name}`}
               fill
-              priority
+              preload
               sizes="(max-width: 700px) 100vw, 420px"
               unoptimized
             />
@@ -174,7 +175,7 @@ export default async function TablePage({ params }: TablePageProps) {
             <span className="creator-badge"><LockKeyhole size={13} /> {t("Ya no se toca", "Hands off")}</span>
           ) : null}
         </div>
-        {rowsResult.error || membershipsResult.error || profilesResult.error || evidenceResult.error ? (
+        {rowsResult.error || membershipsResult.error || evidenceResult.error ? (
           <p className="form-message error">{t("No se han podido cargar los registros.", "Couldn't load the entries.")}</p>
         ) : (
           <RowEditor

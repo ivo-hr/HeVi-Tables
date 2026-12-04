@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GroupPage({ params, searchParams }: GroupPageProps) {
-  const { t } = await getServerTranslator();
+  const { locale, t } = await getServerTranslator();
   if (!isSupabaseConfigured()) {
     return <ConfigurationNeeded />;
   }
@@ -63,9 +63,10 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
   const [groupResult, membershipsResult, tablesResult, rankingResult] =
     await Promise.all([
       supabase.from("grupos").select("*").eq("id", id).maybeSingle(),
+      // Profiles come embedded, saving a second round-trip.
       supabase
         .from("grupo_miembros")
-        .select("*")
+        .select("*, perfil:perfiles(*)")
         .eq("group_id", id)
         .order("joined_at", { ascending: true }),
       supabase
@@ -85,15 +86,9 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
 
   const group = groupResult.data;
   const memberships = membershipsResult.data ?? [];
-  const memberIds = memberships.map((membership) => membership.user_id);
-  const profilesResult = memberIds.length
-    ? await supabase
-        .from("perfiles")
-        .select("*")
-        .in("id", memberIds)
-        .order("username", { ascending: true })
-    : { data: [], error: null };
-  const profiles = profilesResult.data ?? [];
+  const profiles = memberships
+    .flatMap((membership) => (membership.perfil ? [membership.perfil] : []))
+    .sort((a, b) => a.username.localeCompare(b.username, locale));
   const tables = tablesResult.data ?? [];
   const entries = (rankingResult.data ?? []) as LeaderboardEntry[];
   const currentMembership = memberships.find(
@@ -103,6 +98,7 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
   return (
     <RankingProvider
       groupId={group.id}
+      tableIds={tables.map((table) => table.id)}
       initialEntries={entries}
       initialPeriod={period}
       initialTableId={tableId}

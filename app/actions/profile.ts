@@ -50,7 +50,7 @@ export async function updateProfileAction(
   if (avatar instanceof File && avatar.size > 0) {
     let image: Awaited<ReturnType<typeof prepareStoredImage>>;
     try {
-      image = await prepareStoredImage(avatar, { square: true });
+      image = await prepareStoredImage(avatar);
     } catch {
       return {
         ok: false,

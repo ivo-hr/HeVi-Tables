@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useBlockingPending } from "@/components/busy-overlay";
 import { useLanguage } from "@/components/language-provider";
 import { safeNextPath } from "@/lib/safe-redirect";
-import { createClient } from "@/lib/supabase/client";
+import { loadBrowserClient } from "@/lib/supabase/lazy-client";
 
 type Mode = "login" | "signup";
 
@@ -72,7 +72,7 @@ export function AuthForm() {
 
           startTransition(async () => {
             try {
-              const supabase = createClient();
+              const supabase = await loadBrowserClient();
               if (mode === "login") {
                 const { error } = await supabase.auth.signInWithPassword({
                   email,
@@ -180,7 +180,7 @@ export function AuthForm() {
         disabled={pending}
         onClick={() => {
           startTransition(async () => {
-            const supabase = createClient();
+            const supabase = await loadBrowserClient();
             const { error } = await supabase.auth.signInWithOAuth({
               provider: "google",
               options: {

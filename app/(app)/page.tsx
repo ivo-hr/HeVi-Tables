@@ -14,41 +14,15 @@ export default async function GroupsHome() {
   }
 
   const { supabase, user } = await requireUser();
-  const membershipsResult = await supabase
-    .from("grupo_miembros")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("joined_at", { ascending: true });
-
-  const memberships = membershipsResult.data ?? [];
-  const groupIds = memberships.map((membership) => membership.group_id);
-  const [groupsResult, allMembersResult, tablesResult] = groupIds.length
-    ? await Promise.all([
-        supabase
-          .from("grupos")
-          .select("*")
-          .in("id", groupIds)
-          .order("created_at", { ascending: true }),
-        supabase
-          .from("grupo_miembros")
-          .select("group_id, user_id")
-          .in("group_id", groupIds),
-        supabase
-          .from("tablas")
-          .select("id, group_id, closed")
-          .in("group_id", groupIds)
-      ])
-    : [
-        { data: [], error: null },
-        { data: [], error: null },
-        { data: [], error: null }
-      ];
+  // One round-trip: RLS limits grupos to the user's own groups, and members
+  // and tables come embedded for the counts.
+  const groupsResult = await supabase
+    .from("grupos")
+    .select("*, grupo_miembros(user_id, role), tablas(closed)")
+    .order("created_at", { ascending: true });
 
   const groups = groupsResult.data ?? [];
-  const allMembers = allMembersResult.data ?? [];
-  const tables = tablesResult.data ?? [];
-  const hasLoadError =
-    membershipsResult.error || groupsResult.error || allMembersResult.error || tablesResult.error;
+  const hasLoadError = groupsResult.error;
 
   return (
     <div className="groups-home">
@@ -66,15 +40,14 @@ export default async function GroupsHome() {
           </p>
         ) : groups.length ? (
           <div className="groups-grid">
-            {groups.map((group) => {
-              const membership = memberships.find((item) => item.group_id === group.id);
-              const groupTables = tables.filter((table) => table.group_id === group.id);
+            {groups.map(({ grupo_miembros: members, tablas: groupTables, ...group }) => {
+              const membership = members.find((item) => item.user_id === user.id);
               return (
                 <GroupCard
                   key={group.id}
                   group={group}
                   role={membership?.role ?? "member"}
-                  memberCount={allMembers.filter((item) => item.group_id === group.id).length}
+                  memberCount={members.length}
                   tableCount={groupTables.length}
                   openTableCount={groupTables.filter((table) => !table.closed).length}
                 />

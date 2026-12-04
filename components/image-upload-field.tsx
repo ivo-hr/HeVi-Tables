@@ -2,17 +2,20 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Camera, ImagePlus, SlidersHorizontal, Trash2 } from "lucide-react";
+import dynamic from "next/dynamic";
 
-import {
-  type CropAspect,
-  ImageCropEditor,
-  type ProcessedClientImage
-} from "@/components/image-crop-editor";
 import { useLanguage } from "@/components/language-provider";
 import {
   imageConstraintDescription,
   isAcceptedImageType
 } from "@/lib/image-constraints";
+import type { ProcessedClientImage } from "@/lib/image-crop";
+
+// Only needed once a photo has been picked.
+const ImageCropEditor = dynamic(
+  () => import("@/components/image-crop-editor").then((mod) => mod.ImageCropEditor),
+  { ssr: false }
+);
 
 type ImageUploadFieldProps = {
   initialUrl?: string | null;
@@ -21,7 +24,6 @@ type ImageUploadFieldProps = {
   editorEyebrow: string;
   editorTitle: string;
   className?: string;
-  aspect?: CropAspect;
   onFileChange: (file: File | null) => void;
 };
 
@@ -32,7 +34,6 @@ export function ImageUploadField({
   editorEyebrow,
   editorTitle,
   className = "",
-  aspect = "original",
   onFileChange
 }: ImageUploadFieldProps) {
   const { locale, t } = useLanguage();
@@ -143,7 +144,6 @@ export function ImageUploadField({
       {source && editing ? (
         <ImageCropEditor
           source={source}
-          aspect={aspect}
           eyebrow={editorEyebrow}
           title={editorTitle}
           onCancel={() => setEditing(false)}

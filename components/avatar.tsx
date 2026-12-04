@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { initials } from "@/lib/format";
+import { isResizableStorageImage } from "@/lib/storage-image";
 
 type AvatarProps = {
   name: string;
@@ -25,7 +26,7 @@ export function Avatar({ name, src, size = "md" }: AvatarProps) {
           alt=""
           width={pixels}
           height={pixels}
-          unoptimized
+          unoptimized={!isResizableStorageImage(src)}
         />
       ) : (
         <span aria-hidden="true">{initials(name)}</span>
